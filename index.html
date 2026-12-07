@@ -216,7 +216,7 @@ button,input,select{font:inherit}
 .tform button{min-width:52px;text-align:center!important;background:#c94a32!important;color:#fff!important;font-family:"Noto Sans KR",sans-serif!important;font-size:15px!important}
 .clog{position:absolute;left:2%;bottom:2%;z-index:4400;max-width:72%;display:flex;flex-direction:column;gap:3px;pointer-events:none;transition:opacity .4s}.clog.hide{opacity:0}
 .clog div{background:#2a1d14cc;color:#fff;border-radius:10px;padding:3px 9px;font-size:13px;line-height:1.35;word-break:break-all}.clog b{color:#ffe14b;margin-right:5px}.clog div.me b{color:#ffb3a6}
-.ch.rmt{pointer-events:auto!important;cursor:pointer}.ch.rmt.muted img{opacity:.45}
+.ch.rmt{pointer-events:auto!important;cursor:pointer}#psheet .lcard{max-width:340px}.rgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.rgrid button{font:inherit;font-size:16px;padding:12px 6px;border-radius:12px;border:1.5px solid #c9b48c;background:#fffaf0;color:#3a2a1c}.rgrid #pback{background:#eee3cc}.cchk{font-size:14px;color:#8a6b45;min-height:20px;margin:6px 0 0}.ch.rmt.muted img{opacity:.45}
 .tod{position:absolute;inset:0;pointer-events:none;z-index:1450;transition:background 2s}
 .tpill{position:absolute;right:2%;top:4.6%;z-index:4000;background:#2f5d46;color:#f4f1e6;border:2px solid #a8692f;border-radius:14px;padding:3px 10px;font-size:12px;font-weight:700;line-height:1.35;text-align:right;box-shadow:0 2px 6px #0004;pointer-events:none;max-width:52%}
 .tpill b{display:block;font-family:Gaegu,cursive;font-size:17px}
@@ -570,12 +570,12 @@ button,input,select{font:inherit}
   </div>
   <div class="ov" id="cov" role="dialog" aria-label="앨범 사진 올리기"><div class="lcard">
     <h3 style="margin:0 0 4px;font-family:Gaegu,cursive;font-size:28px">내 앨범 사진 올리기</h3>
-    <p class="lmsg" style="min-height:0">사진을 손가락으로 움직이고 크기를 맞춰서, 점선 안에 <b>내 얼굴만</b> 들어오게 해요. 사진은 이 폰에만 저장돼요.</p>
+    <p class="lmsg" style="min-height:0">사진을 손가락으로 움직이고 크기를 맞춰서, 점선 안에 <b>내 얼굴만</b> 들어오게 해요. 사진은 이 폰에만 저장되고, 올리기 전에 이 폰 안에서 AI가 한 번 확인해요.</p>
     <div class="crop" id="cropb"><canvas id="ccv" width="480" height="600"></canvas></div>
     <div class="crow"><span>크기</span><input type="range" id="czoom" min="1" max="4" step="0.01" value="1" aria-label="사진 크기"></div>
     <div class="crow"><label><input type="checkbox" id="cold" checked> 옛날 앨범 느낌으로</label></div>
     <div class="crow"><label for="cnum">앨범 번호</label><input type="number" id="cnum" min="1" max="80" placeholder="예: 12"></div>
-    <div class="lbtns"><button class="main" id="csave">앨범에 넣기</button><button id="ccancel">취소</button></div>
+    <p class="cchk" id="cchk"></p><div class="lbtns"><button class="main" id="csave">앨범에 넣기</button><button id="ccancel">취소</button></div>
   </div></div>
   <input type="file" id="cfile" accept="image/*" hidden>
 </section><style>
@@ -644,6 +644,13 @@ button,input,select{font:inherit}
 
 
 
+<div class="ov" id="psheet" role="dialog" aria-label="친구 메뉴"><div class="lcard">
+    <h3 id="psn" style="margin:0 0 6px;font-family:Gaegu,cursive;font-size:28px">친구</h3>
+    <div id="pmain"><p class="lmsg" style="min-height:0">이 친구의 말이 불편하면 가리거나 신고할 수 있어요.</p>
+      <div class="lbtns" style="flex-direction:column"><button class="main" id="pmute">말 가리기</button><button id="prep">신고하기</button><button id="pclose">닫기</button></div></div>
+    <div id="preason" hidden><p class="lmsg" style="min-height:0">어떤 문제인가요? 신고는 관리자만 보고, 상대에게는 알리지 않아요. 신고하면 그 친구의 말은 바로 가려져요.</p>
+      <div class="rgrid"><button data-r="욕설">욕설·비방</button><button data-r="음란">야한 말·사진</button><button data-r="괴롭힘">괴롭힘·따돌림</button><button data-r="사칭">다른 사람 사칭</button><button data-r="기타">기타</button><button id="pback">뒤로</button></div></div>
+  </div></div>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -1324,7 +1331,7 @@ function mpChip(){const c=$('#mpchip');if(!c)return;const n=Object.keys(MP.peers
   else if(MP.state==='fail'){c.textContent='○ 같이 놀기 연결 안 됨';c.className='mpchip off'}
   else c.className='mpchip hide'}
 function mpPeerEl(pr){if(pr.el&&pr.el.isConnected)return;pr.el=makeCh(pr.chid||'gakran',pr.nick||'친구','rmt');pr.el.style.display='none';MP.mute=MP.mute||{};pr.el.classList.toggle('muted',!!MP.mute[pr.id]);
-  pr.el.addEventListener('click',e=>{e.stopPropagation();MP.mute[pr.id]=!MP.mute[pr.id];pr.el.classList.toggle('muted',MP.mute[pr.id]);toast(MP.mute[pr.id]?'말을 가렸어요':'다시 보여요',MP.mute[pr.id]?`${pr.nick||'친구'}의 말풍선과 채팅이 이제 안 보여요. 다시 누르면 보여요.`:`${pr.nick||'친구'}의 말이 다시 보여요.`)})}
+  pr.el.addEventListener('click',e=>{e.stopPropagation();peerSheet(pr)})}
 function mpUpsert(d){if(!d||!d.id||d.id===MP.id)return null;let pr=MP.peers[d.id];const isNew=!pr;
   if(!pr){pr=MP.peers[d.id]={id:d.id,x:d.x||.5,y:d.y||.7,tx:d.x||.5,ty:d.y||.7,ph:0,dir:1,sc:d.sc||'room'}}
   if(d.nick)pr.nick=String(d.nick).slice(0,12);if(d.ch&&CH.some(c=>c.id===d.ch))pr.chid=d.ch;
@@ -1347,7 +1354,7 @@ function mpJoin(){const sb=MP.sb,scope=mpScope();MP.scope=scope;MP.on=false;MP.s
   ch.on('broadcast',{event:'pos'},({payload})=>{if(MP.ch===ch)mpUpsert(payload)});
   ch.on('broadcast',{event:'ng'},({payload})=>{if(MP.ch===ch)ngRecv(payload)});
   ch.on('broadcast',{event:'mg'},({payload})=>{if(MP.ch===ch&&payload&&payload.to===MP.id)mgRecv(payload)});
-  ch.on('broadcast',{event:'say'},({payload})=>{const pr=payload&&MP.peers[payload.id];if(MP.ch!==ch||!pr||!pr.el||pr.sc!==cur||(MP.mute||{})[pr.id])return;const t=cleanChat(payload.t);if(!t)return;say(pr,t);if(payload.c)addLog(pr.nick||'친구',t)});
+  ch.on('broadcast',{event:'say'},({payload})=>{const pr=payload&&MP.peers[payload.id];if(MP.ch!==ch||!pr||!pr.el||pr.sc!==cur||(MP.mute||{})[pr.id])return;const t=cleanChat(payload.t);if(!t)return;(pr.log=pr.log||[]).push(t);if(pr.log.length>4)pr.log.shift();say(pr,t);if(payload.c)addLog(pr.nick||'친구',t)});
   const tmo=setTimeout(()=>{if(MP.ch===ch&&!MP.on){MP.state='fail';mpChip()}},12000);
   ch.subscribe(async status=>{if(MP.ch!==ch)return;if(status==='SUBSCRIBED'){clearTimeout(tmo);MP.on=true;MP.state='on';mpChip();try{await ch.track({id:MP.id,nick:me.nick||'친구',ch:me.ch,sc:cur,x:P?+P.x.toFixed(4):.5,y:P?+P.y.toFixed(4):.8})}catch(e){}mpSend(true)}
     else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){MP.on=false;MP.state='fail';mpChip()}})}
@@ -1438,6 +1445,22 @@ function nearestNPC(){let b=null,bd=9;NPC.forEach(n=>{const d=Math.hypot(n.x-P.x
 $('#talkm').innerHTML='<p>누르면 말풍선으로 말해요. 글 안 써도 돼요.</p>'+TALK.map((t,i)=>`<button data-i="${i}">${t}</button>`).join('')+'<form class="tform" id="tform"><input id="tin" maxlength="40" placeholder="직접 써서 말하기" autocomplete="off" enterkeyhint="send"><button type="submit">보내기</button></form><p id="tnote"></p>';
 const BAD=/(시발|씨발|씨빨|ㅅㅂ|ㅆㅂ|병신|ㅂㅅ|개새|개색|좆|존나|ㅈㄴ|지랄|ㅈㄹ|미친놈|미친년|꺼져|닥쳐|섹스|느금|니애미|니미)/g;
 function cleanChat(t){return maskPI(String(t||'').replace(/[<>]/g,'').trim().slice(0,40)).replace(BAD,'♡♡')}
+/* 친구 메뉴: 가리기 · 신고 */
+let PS=null;
+function peerSheet(pr){PS=pr;$('#psn').textContent=(pr.nick||'친구');$('#pmute').textContent=(MP.mute||{})[pr.id]?'다시 보이기':'말 가리기';$('#pmain').hidden=false;$('#preason').hidden=true;$('#psheet').classList.add('on')}
+function psClose(){$('#psheet').classList.remove('on');PS=null}
+function setMute(pr,v){MP.mute=MP.mute||{};MP.mute[pr.id]=v;if(pr.el)pr.el.classList.toggle('muted',v)}
+$('#pmute').addEventListener('click',()=>{if(!PS)return;const pr=PS,v=!(MP.mute||{})[pr.id];setMute(pr,v);psClose();toast(v?'말을 가렸어요':'다시 보여요',v?`${pr.nick||'친구'}의 말풍선과 채팅이 이제 안 보여요. 다시 누르면 보여요.`:`${pr.nick||'친구'}의 말이 다시 보여요.`)});
+$('#prep').addEventListener('click',()=>{$('#pmain').hidden=true;$('#preason').hidden=false});
+$('#pback').addEventListener('click',()=>{$('#pmain').hidden=false;$('#preason').hidden=true});
+$('#pclose').addEventListener('click',psClose);
+$('#psheet').addEventListener('click',e=>{if(e.target.id==='psheet')psClose()});
+$('#preason').addEventListener('click',e=>{const b=e.target.closest('button[data-r]');if(!b||!PS)return;const pr=PS,why=b.dataset.r;psClose();setMute(pr,true);
+  const done=store.get('dasi-rep')||{},k=pr.id+'|'+today();if(done[k]){toast('이미 신고했어요','같은 친구는 하루 한 번만 신고돼요. 말은 계속 가려져 있어요.');return}
+  const row={reporter_id:MP.id,reporter_nick:(me.nick||'').slice(0,20),target_id:String(pr.id).slice(0,40),target_nick:(pr.nick||'').slice(0,20),reason:why,recent:(pr.log||[]).join(' / ').slice(0,400),scope:(MP.scope||'').slice(0,120)};
+  const ok=()=>{done[k]=1;store.set('dasi-rep',done);toast('신고했어요','관리자가 확인할게요. 그 친구의 말은 이제 안 보여요. 다시 누르면 보이게 할 수 있어요.')};
+  const fail=()=>toast('신고를 보내지 못했어요','인터넷 연결을 확인하고 다시 해 주세요. 말은 가려 뒀어요.');
+  try{if(!MP.sb)return fail();MP.sb.from('reports').insert(row).then(({error})=>error?fail():ok(),fail)}catch(x){fail()}});
 let clogT=null;function addLog(nick,t,mine){const c=$('#clog');const d=document.createElement('div');if(mine)d.className='me';const b=document.createElement('b');b.textContent=nick;d.appendChild(b);d.appendChild(document.createTextNode(t));c.appendChild(d);while(c.children.length>4)c.firstChild.remove();c.classList.remove('hide');hideToast();clearTimeout(clogT);clogT=setTimeout(()=>c.classList.add('hide'),9000)}
 function talkNote(){const al=cur==='alley';$('#tin').disabled=al;$('#tnote').textContent=al?'골목에서는 모르는 사람이 많아서 고른 말만 할 수 있어요.':'번호 같은 개인 정보와 나쁜 말은 자동으로 가려져요. 친구 캐릭터를 누르면 그 친구 말을 가릴 수 있어요.'}
 $('#tform').addEventListener('submit',e=>{e.preventDefault();e.stopPropagation();if(cur==='alley')return;const t=cleanChat($('#tin').value);if(!t)return;say(P,t,1);addLog('나',t,1);$('#tin').value='';$('#talkm').classList.remove('on')});
@@ -1495,18 +1518,28 @@ function kRender(){kAtt();kTT();const l=trust(),sch=me.school||'신중초등학�
 function openKlass(){$('#talkm').classList.remove('on');needCls(()=>{show('klass');kRender()})}
 $('#bKlass').addEventListener('click',e=>{e.stopPropagation();openKlass()});
 $('#kback').addEventListener('click',()=>{show('room');last=performance.now();requestAnimationFrame(loop);nbadge()});
+/* 사진 검사: 이 폰 안에서 AI가 확인 (사진은 밖으로 나가지 않음) */
+const NS={p:null};
+function nsLoad(){if(NS.p)return NS.p;NS.p=new Promise((res,rej)=>{const go=()=>{try{window.nsfwjs.load('js/nsfw/model.json',{size:224}).then(res,rej)}catch(x){rej(x)}};if(window.nsfwjs)return go();const sc=document.createElement('script');sc.src='js/nsfwjs.min.js';sc.onload=go;sc.onerror=rej;document.head.appendChild(sc)});NS.p.catch(()=>{NS.p=null});return NS.p}
+function nsJudge(r){const P={};r.forEach(o=>P[o.className]=o.probability);const sex=(P.Porn||0)+(P.Hentai||0);return{bad:sex>.45||(P.Sexy||0)>.7||sex+(P.Sexy||0)*.6>.6,P}}
+async function nsCheck(el){const m=await nsLoad();return nsJudge(await m.classify(el))}
 /* 앨범 사진 자르기 */
 let CI=null,cz=1,cox=0,coy=0,cdr=null;const ccv=$('#ccv'),cctx=ccv.getContext('2d');
 function cdraw(){if(!CI)return;const W=ccv.width,H=ccv.height,base=Math.max(W/CI.width,H/CI.height)*cz,w=CI.width*base,h=CI.height*base;
   cox=Math.min(0,Math.max(W-w,cox));coy=Math.min(0,Math.max(H-h,coy));cctx.fillStyle='#222';cctx.fillRect(0,0,W,H);cctx.drawImage(CI,cox,coy,w,h)}
 $('#cfile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{CI=im;cz=1;
-  const W=ccv.width,H=ccv.height,base=Math.max(W/im.width,H/im.height);cox=(W-im.width*base)/2;coy=(H-im.height*base)/2;$('#czoom').value=1;$('#cnum').value=store.get('dasi-photono')||'';cdraw();$('#cov').classList.add('on')};im.src=r.result};r.readAsDataURL(f);e.target.value=''});
+  const W=ccv.width,H=ccv.height,base=Math.max(W/im.width,H/im.height);cox=(W-im.width*base)/2;coy=(H-im.height*base)/2;$('#czoom').value=1;$('#cnum').value=store.get('dasi-photono')||'';cdraw();$('#cov').classList.add('on');CI.ns=null;$('#cchk').textContent='사진 확인 중…';$('#cchk').style.color='';$('#csave').textContent='앨범에 넣기';nsCheck(im).then(j=>{if(CI!==im)return;CI.ns=j;if(j.bad){nsReject()}else $('#cchk').textContent='✓ 사진 확인 완료'},()=>{if(CI===im)$('#cchk').textContent=''})};im.src=r.result};r.readAsDataURL(f);e.target.value=''});
 $('#czoom').addEventListener('input',e=>{const W=ccv.width,H=ccv.height,old=cz;cz=+e.target.value;const cx=W/2,cy=H/2;cox=cx-(cx-cox)*cz/old;coy=cy-(cy-coy)*cz/old;cdraw()});
 $('#cropb').addEventListener('pointerdown',e=>{$('#cropb').setPointerCapture(e.pointerId);cdr={x:e.clientX,y:e.clientY,ox:cox,oy:coy}});
 $('#cropb').addEventListener('pointermove',e=>{if(!cdr)return;const k=ccv.width/$('#cropb').clientWidth;cox=cdr.ox+(e.clientX-cdr.x)*k;coy=cdr.oy+(e.clientY-cdr.y)*k;cdraw()});
 ['pointerup','pointercancel'].forEach(t=>$('#cropb').addEventListener(t,()=>{cdr=null}));
 $('#ccancel').addEventListener('click',()=>$('#cov').classList.remove('on'));
-$('#csave').addEventListener('click',()=>{const n=+$('#cnum').value;if(!(n>=1&&n<=80)){$('#cnum').focus();$('#cnum').style.borderColor='#d8432f';return}
+function nsReject(){CI=null;cctx.fillStyle='#222';cctx.fillRect(0,0,ccv.width,ccv.height);const c=$('#cchk');c.textContent='이 사진은 앨범에 올릴 수 없어요. 얼굴이 잘 나온 다른 사진으로 해 주세요.';c.style.color='#c8382a';$('#csave').textContent='다른 사진 고르기'}
+let csBusy=false;
+$('#csave').addEventListener('click',async()=>{if(!CI&&!csBusy)return $('#cfile').click();const n=+$('#cnum').value;if(!(n>=1&&n<=80)){$('#cnum').focus();$('#cnum').style.borderColor='#d8432f';return}
+  if(csBusy)return;if(!CI)return $('#cfile').click();if(CI.ns&&CI.ns.bad)return nsReject();
+  csBusy=true;$('#csave').disabled=true;$('#cchk').textContent='사진 확인 중…';let j=null;try{j=await nsCheck(ccv)}catch(x){}csBusy=false;$('#csave').disabled=false;
+  if(j&&j.bad)return nsReject();$('#cchk').textContent='';
   const o=document.createElement('canvas');o.width=240;o.height=300;const x=o.getContext('2d');x.drawImage(ccv,0,0,240,300);
   if($('#cold').checked){const d=x.getImageData(0,0,240,300),a=d.data;for(let i=0;i<a.length;i+=4){const r=a[i],g=a[i+1],b=a[i+2],gr=(Math.random()-.5)*14;
     a[i]=Math.min(255,r*.5+g*.45+b*.12+18+gr);a[i+1]=Math.min(255,r*.38+g*.52+b*.1+8+gr);a[i+2]=Math.min(255,r*.26+g*.4+b*.2+gr)}x.putImageData(d,0,0)}
@@ -1602,5 +1635,6 @@ function cellInfo(no){const mn=store.get('dasi-photono')||0,ph=myPhoto(),c=$('#a
 $('#aed').addEventListener('click',e=>{if(e.target.id==='aed')$('#aed').classList.remove('on')});
 }
 </script>
+
 </body>
 </html>
