@@ -594,6 +594,9 @@ button,input,select{font:inherit}
 .leaf h2{margin:0 0 4px;font-family:Gaegu,cursive;font-size:30px;line-height:1.1;text-align:center;color:#5a3416}
 .leaf .sub{text-align:center;font-size:13px;color:#7a6450;margin:0 0 12px}
 .cover{background:#1f3357;background-image:radial-gradient(circle at 30% 20%,#2b4673,transparent 60%),repeating-linear-gradient(45deg,#ffffff06 0 2px,transparent 2px 5px);color:#e9c86a;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border-left:14px solid #142440;padding:20px}
+.leaf.bcover{height:auto;width:min(100%,calc((100dvh - 150px)*.683));max-height:100%;aspect-ratio:720/1054;padding:0;border-radius:6px;background:url(img/album_cover.webp) center/100% 100% no-repeat;box-shadow:0 14px 28px #000a;container-type:inline-size;display:block;color:#e7c873}
+.bcover h1,.bcover p,.bcover small{position:absolute;left:12%;right:12%;text-align:center;margin:0;white-space:nowrap;background:linear-gradient(180deg,#f6e3a1,#c9a04a 55%,#e8cd7f);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 1px 0 #0009)}
+.bcover h1{top:69.5%;font-family:Gaegu,cursive;font-weight:700;line-height:1}.bcover p{top:79%;font-size:4.4cqw;letter-spacing:1.2cqw}.bcover small{top:85%;font-size:3.6cqw;letter-spacing:.8cqw}
 .cover .em{width:34%;aspect-ratio:1;border:3px solid #e9c86a;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:Gaegu,cursive;font-size:44px;margin-bottom:18px;box-shadow:inset 0 0 0 6px #1f3357,inset 0 0 0 8px #e9c86a88}
 .cover h1{margin:0;font-family:Gaegu,cursive;font-size:40px;line-height:1.1;text-shadow:0 1px 0 #00000066}
 .cover p{margin:8px 0 0;font-size:16px;letter-spacing:4px}
@@ -607,7 +610,8 @@ button,input,select{font:inherit}
 .tch .fr{width:42%;aspect-ratio:4/5;background:#e6dcc4;border:6px solid #fff;box-shadow:0 2px 6px #0003;display:flex;align-items:flex-end;justify-content:center}
 .tch .fr svg{width:80%;opacity:.45}
 .quote{font-family:Gaegu,cursive;font-size:21px;line-height:1.4;text-align:center;background:#fffaf0;border-radius:10px;padding:12px;border:1px dashed #c9b48f}
-.grp{position:relative;aspect-ratio:4/3;border:6px solid #fff;box-shadow:0 2px 8px #0004;background:#cfc3a6 url(img/yard.webp) 50% 6%/115% auto no-repeat;overflow:hidden;filter:sepia(.35)}
+.grp{position:relative;aspect-ratio:4/3;border:6px solid #fff;box-shadow:0 2px 8px #0004;background:#e8dcc0 url(img/grp_bg.webp) 50% 75%/130% auto no-repeat;overflow:hidden;filter:sepia(.15)}
+.grp img.tchr{position:absolute;right:2%;top:59%;height:35%}
 .grp .row{position:absolute;left:0;right:0;display:flex;justify-content:center;gap:1%}
 .grp .row img{flex:none;height:100%;width:auto}
 .grp .row i{display:block;flex:none;height:100%;aspect-ratio:53/100;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 53 100'%3E%3Ccircle cx='26.5' cy='22' r='13' fill='%235a4636'/%3E%3Cpath d='M4 100c0-30 9-52 22.5-52S49 70 49 100z' fill='%235a4636'/%3E%3C/svg%3E") center bottom/contain no-repeat;opacity:.32}
@@ -1599,12 +1603,12 @@ const EXF={9:{n:'반장 민수',c:'gym',dream:'대통령',old:'똑똑이'},17:{n
 const RP0=[{who:'짝꿍 영희',to:'모두',text:'얘들아 보고 싶었어! 우리 6학년 때 진짜 재밌었지?'},{who:'반장 민수',to:'모두',text:'반장으로서 한마디. 다들 건강하고, 꼭 한 번 모이자!'}];
 function albumN(){const mn=store.get('dasi-photono')||0;return Math.max(me.year<1990?60:40,Math.ceil(mn/12)*12)}
 function bookPages(){const sch=schFull(),yr=me.year,ph=myPhoto(),mn=store.get('dasi-photono')||0,fr=fget(),N=albumN(),P=[];
-  const gi=yr-1945;P.push(`<div class="leaf cover"><div class="em">${sch.slice(0,1)}</div><h1>${sch}</h1><p>제${gi}회 졸업 기념</p><small>${yr}. 2.</small></div>`);
+  const gi=yr-1945;P.push(`<div class="leaf bcover"><h1 style="font-size:${Math.min(9.6,62/sch.length).toFixed(2)}cqw">${sch}</h1><p>제${gi}회 졸업 기념</p><small>${yr}. 2.</small></div>`);
   P.push(`<div class="leaf"><h2>우리 학교</h2><p class="sub">${yr-1}년 겨울, 눈 내린 교정</p><div class="ph" style="width:92%;container-type:inline-size"><img src="img/hero.webp" alt="눈 내린 학교 교문" style="display:block;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 70%"><div class="hsign" style="font-size:${Math.min(8.4,46/sch.length).toFixed(2)}cqw">${sch}</div></div><p class="cap">교문 앞 플라타너스는 지금도 있을까?</p></div>`);
   P.push(`<div class="leaf"><h2>6학년 ${me.cls}반 담임 선생님</h2><p class="sub">한 해 동안 고생 많으셨습니다</p><div class="tch"><div class="fr tphoto"><img src="${img('teacher')}" alt="담임 선생님"></div></div><p class="cap" style="margin-bottom:12px">${me.teacher||'담임'} 선생님</p><div class="quote">"정직하고 씩씩하게 자라서<br>꼭 다시 만나자."</div><p class="sub" style="margin-top:8px">선생님 말씀은 반 친구들이 함께 채워요 (예시)</p></div>`);
   const joined=[{c:me.ch,me:1}].concat(Object.values(EXF).map(x=>({c:x.c,v:fr[x.n]&&fr[x.n].st==='ok'})));
-  const row=(n,y,h,list)=>`<div class="row" style="top:${y}%;height:${h}%">${Array.from({length:n},(_,k)=>{const j=list[k];return j?`<img class="${j.me?'me':''}" src="${img(j.c)}" alt="">`:'<i></i>'}).join('')}</div>`;
-  P.push(`<div class="leaf"><h2>단체 사진</h2><p class="sub">6학년 ${me.cls}반 · 친구가 올수록 자리가 채워져요</p><div class="grp">${row(9,22,24,[])}${row(8,40,26,[])}${row(7,60,32,[null,null,joined[1],joined[0],joined[2]])}<span class="tag" style="left:50%;top:94%">나</span></div><p class="cap">"하나, 둘, 셋, 김치!"</p><p class="sub">지금 ${joined.length}명 · 빈자리 ${N-joined.length}명</p></div>`);
+  const row=(n,y,h,list,t)=>`<div class="row" style="top:${y}%;height:${h}%">${Array.from({length:n},(_,k)=>{const j=list[k];return j?`<img class="${j.me?'me':''}" src="${img(j.c)}" alt="">`:'<i></i>'}).join('')}</div>`;
+  P.push(`<div class="leaf"><h2>단체 사진</h2><p class="sub">6학년 ${me.cls}반 · 친구가 올수록 자리가 채워져요</p><div class="grp">${row(9,48,24,[])}${row(8,54,26,[])}${row(7,64,29,[null,null,joined[1],joined[0],joined[2],null,null])}<img class="tchr" src="${img('teacher')}" alt="담임 선생님"><span class="tag" style="left:50%;top:94.5%">나</span></div><p class="cap">"하나, 둘, 셋, 김치!"</p><p class="sub">지금 ${joined.length}명 · 빈자리 ${N-joined.length}명</p></div>`);
   let emp=[];const flushE=()=>{if(!emp.length)return;const a=emp[0],b=emp[emp.length-1];P.push(`<div class="leaf"><h2>6학년 ${me.cls}반</h2><p class="sub">${a}번 ~ ${b}번 · ${sch}</p><div class="empg"><div class="nums">${Array.from({length:b-a+1},(_,k)=>`<i>${a+k}</i>`).join('')}</div><p>아직 아무도 안 왔어요.<br>친구가 들어오면 이 장에 사진이 채워져요.</p></div></div>`);emp=[]};
   for(let p0=1;p0<=N;p0+=12){const hi=Math.min(N,p0+11);let any=false;for(let i=p0;i<=hi;i++)if((ph&&i===mn)||EXF[i])any=true;if(!any){for(let i=p0;i<=hi;i++)emp.push(i);continue}flushE();let cells='';for(let i=p0;i<Math.min(N,p0+11)+1;i++){let inner=`<div class="in">${SIL}</div>`,nm='',sub='',cls='cell empty';
       if(ph&&i===mn){inner=`<div class="in"><img src="${ph}" alt="내 사진"></div>`;nm=me.nick||'나';sub=`${me.dream||'장래 희망 쓰기'}`;cls='cell me'}
