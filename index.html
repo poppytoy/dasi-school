@@ -1540,7 +1540,13 @@ function saveNotes(a){store.set('dasi-notes',a);nbadge()}
 function nbadge(){const u=notes().filter(n=>!n.mine&&!n.read).length,b=$('#nbadge');b.textContent=u;b.classList.toggle('on',u>0)}
 function noteFrom(n,t){if(!t)return;const a=notes();a.push({who:n,text:t,t:Date.now(),read:0});saveNotes(a);
   if($('#room').classList.contains('on'))toast('쪽지가 왔어요',`${n}가 책상 서랍에 쪽지를 넣었어요. 위의 "우리 반"에서 열어 봐요.`);if($('#klass').classList.contains('on'))kNotes()}
-const maskPI=t=>t.replace(/\d[\d\s-]{7,}\d/g,'***(번호는 가려져요)');
+const PI_D=/[0-9０-９⓪①②③④⑤⑥⑦⑧⑨❶❷❸❹❺❻❼❽❾공영빵일이삼사오육륙칠팔구〇零一二三四五六七八九]/,PI_S=/[\s\-‐–—_.,~/·*()\[\]:;+]/;
+const PI_W=/(카톡|카카오|kakao|katalk|오픈\s*채팅|오픈\s*톡|open\.?kakao|아이디|인스타|insta|텔레그램|telegram|라인\s*아이디|https?:\/\/|www\.|[a-z0-9._%+-]+@[a-z0-9.-]+|\.(com|net|kr|me|ly)\b)/gi;
+function maskPI(t){t=String(t||'');let out='',i=0;
+  while(i<t.length){if(PI_D.test(t[i])){let j=i,last=i,n=0;while(j<t.length&&(PI_D.test(t[j])||PI_S.test(t[j]))){if(PI_D.test(t[j])){n++;last=j}j++}
+      if(n>=7){out+='***(번호는 가려져요)';i=last+1;continue}}
+    out+=t[i];i++}
+  return out.replace(PI_W,'♡♡')}
 const QS=[['제일 맛있던 도시락 반찬은?',['분홍 소시지! 계란 옷 입힌 거','엄마표 멸치볶음']],['우리 담임 선생님 별명 기억나?',['호랑이 선생님 ㅋㅋ','출석부 들고 다니던 거 생각난다']],['학교 앞 문방구에서 제일 많이 산 건?',['쫀드기랑 아폴로','딱지! 매일 샀어']],['쉬는 시간에 제일 많이 한 놀이는?',['고무줄 놀이','구슬치기지~']],['6학년 수학여행 어디 갔었지?',['경주! 불국사','버스에서 노래 부른 것만 기억나']]];
 function dayIdx(){const d=new Date();return Math.floor((d-new Date(d.getFullYear(),0,0))/864e5)%QS.length}
 function kSteps(){const l=trust(),v=vCount(),ST=[['입장','졸업 연도랑 6학년 반으로 들어왔어요','교실, 운동장, 놀이, 말 버튼'],['우리 반 확인',me.teacher?`담임 ${me.teacher}`:'6학년 담임 선생님 성함을 넣으면 돼요','오늘의 추억 질문'],['반 친구 인증',v?`인증된 반 친구 ${v}명`:'친구를 눌러 "나 너 기억나"를 서로 눌러요','쪽지, 우리 반 앨범 보기'],['믿음 배지',l>=4?'믿을 수 있는 반 친구예요':'앨범 사진을 올리거나 반 친구 2명과 인증해요','실명 서로 공개']];
