@@ -830,8 +830,9 @@ function mark(x,y){const m=$('#mark');m.style.left=x*100+'%';m.style.top=y*100+'
 
 /* 골목: 뽑기, 분식집 */
 function today(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
-const PZI={'반지 사탕':'pz_ring','왕구슬':'mb_king','고무 딱지 다섯 장':'pz_ddakji','향기 나는 지우개':'pz_eraser','미니 자동차':'pz_car','야광 팔찌':'pz_bracelet','종이인형 한 장':'pz_doll','금딱지':'dk_gold'};
-const PRZ={'반지 사탕':{r:1,w:12},'향기 나는 지우개':{r:1,w:12},'고무 딱지 다섯 장':{r:1,w:12},'종이인형 한 장':{r:1,w:12},'미니 자동차':{r:2,w:7},'야광 팔찌':{r:2,w:7},'왕구슬':{r:2,w:7},'금딱지':{r:3,w:4},'꽝':{r:0,w:27}};
+const PZI={'반지 사탕':'pz_ring','왕구슬':'mb_king','고무 딱지 다섯 장':'pz_ddakji','향기 나는 지우개':'pz_eraser','미니 자동차':'pz_car','야광 팔찌':'pz_bracelet','종이인형 한 장':'pz_doll','금딱지':'dk_gold','전자 애완동물':'pz_egg','휴대용 게임기':'pz_game','변신 로봇':'pz_robot','황금 구슬':'pz_gmarble','자석 필통':'pz_pencil','무지개 스프링':'pz_spring'};
+const PZD={'금딱지':'딱지치기에서 쓸 수 있게 딱지 주머니에도 넣어 뒀어요.','전자 애완동물':'알에서 병아리가 깨어났어요! 밥 주고 똥 치워 주던 그 시절 그대로.','휴대용 게임기':'반 친구들이 줄 서서 한 판만 하자던 바로 그 게임기!','변신 로봇':'자동차가 로봇으로 철컥! 동네 친구들 다 모이겠어요.'};
+const PRZ={'반지 사탕':{r:1,w:11},'향기 나는 지우개':{r:1,w:11},'고무 딱지 다섯 장':{r:1,w:11},'종이인형 한 장':{r:1,w:11},'미니 자동차':{r:2,w:5},'야광 팔찌':{r:2,w:5},'왕구슬':{r:2,w:5},'황금 구슬':{r:2,w:4},'자석 필통':{r:2,w:4},'무지개 스프링':{r:2,w:4},'금딱지':{r:3,w:1.5},'전자 애완동물':{r:3,w:1.5},'휴대용 게임기':{r:3,w:1.5},'변신 로봇':{r:3,w:1.5},'꽝':{r:0,w:23}};
 const PRIZE=Object.keys(PRZ);const RNAME=['','보통','레어','전설'];
 function gachaRoll(){const st=store.get('dasi-gpity')||0;let pool=PRIZE;if(st>=6)pool=PRIZE.filter(k=>PRZ[k].r>=2);let tot=pool.reduce((a,k)=>a+PRZ[k].w,0),r=Math.random()*tot;for(const k of pool){r-=PRZ[k].w;if(r<0)return k}return pool[0]}
 function gachaFx(rar){const e=document.createElement('div');e.className='gfx r'+rar;e.innerHTML=Array.from({length:rar===3?26:14},(_,i)=>`<i style="--a:${(i*360/(rar===3?26:14))|0}deg;--d:${(.3+Math.random()*.5).toFixed(2)}s"></i>`).join('');stage.appendChild(e);setTimeout(()=>e.remove(),1900);try{navigator.vibrate&&navigator.vibrate(rar===3?[40,60,40,60,80]:[30,50,30])}catch(x){}chime(rar===3?4:3);if(rar===3)setTimeout(()=>chime(4),450)}
@@ -842,9 +843,9 @@ function gacha(){const g=store.get('dasi-gacha')||{},items=store.get('dasi-items
     if(pr==='왕구슬'){const b=bagGet();b.king=(b.king||0)+1;store.set('dasi-bag',b)}
     if(pr==='금딱지'){const b=dkBag();b.gold=(b.gold||0)+1;store.set('dasi-dk',b)}
     if(rar>=2)gachaFx(rar);
-    say(P,pr==='꽝'?'에이, 꽝이다!':rar===3?'우와!! 금딱지다!!':rar===2?pr+'!! 레어다!':pr+' 나왔다!');
+    say(P,pr==='꽝'?'에이, 꽝이다!':rar===3?'우와!! '+pr+'다!!':rar===2?pr+'!! 레어다!':pr+' 나왔다!');
     const pity=store.get('dasi-gpity')||0,left=Math.max(0,7-pity);
-    toast(rar===3?'🌟 전설 뽑기! 금딱지':rar===2?'✨ 레어 뽑기!':'오늘의 뽑기',pr==='꽝'?`꽝! 그래도 내일 또 뽑을 수 있어요. ${left}번 안에 레어가 꼭 나와요.`:rar===3?'100번에 몇 번 나올까 말까 한 금딱지! 딱지치기에서 쓸 수 있게 딱지 주머니에도 넣어 뒀어요.':rar===2?`"${pr}"이(가) 나왔어요! 반짝반짝 레어템이에요.${pr==='왕구슬'?' 구슬 주머니에도 넣어 뒀어요.':''}`:`캡슐에서 "${pr}"이(가) 나왔어요. 지금까지 모은 것: ${items.length}개. ${left}번 안에 레어가 꼭 나와요.`,PZI[pr])},900)}
+    toast(rar===3?'🌟 전설 뽑기! '+pr:rar===2?'✨ 레어 뽑기!':'오늘의 뽑기',pr==='꽝'?`꽝! 그래도 내일 또 뽑을 수 있어요. ${left}번 안에 레어가 꼭 나와요.`:rar===3?'100번에 몇 번 나올까 말까 한 전설템! '+(PZD[pr]||''):rar===2?`"${pr}"이(가) 나왔어요! 반짝반짝 레어템이에요.${pr==='왕구슬'?' 구슬 주머니에도 넣어 뒀어요.':''}`:`캡슐에서 "${pr}"이(가) 나왔어요. 지금까지 모은 것: ${items.length}개. ${left}번 안에 레어가 꼭 나와요.`,PZI[pr])},900)}
 function sitSnack(){say(P,'여기 앉자! 떡볶이 1인분이요!');const n=NPC[0];if(n){n.tx=.68;n.ty=.75;n.next=7;setTimeout(()=>say(n,'한 입만!'),2800);setTimeout(()=>say(P,'딱 한 개만이다~'),5000)}
   toast('분식집 의자','친구랑 나란히 앉아 떡볶이 한 접시 나눠 먹던 자리. 실제 서비스에선 같이 앉은 동창이랑 이야기를 나눌 수 있어요.')}
 
