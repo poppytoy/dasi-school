@@ -1520,7 +1520,10 @@ $('#bKlass').addEventListener('click',e=>{e.stopPropagation();openKlass()});
 $('#kback').addEventListener('click',()=>{show('room');last=performance.now();requestAnimationFrame(loop);nbadge()});
 /* 사진 검사: 이 폰 안에서 AI가 확인 (사진은 밖으로 나가지 않음) */
 const NS={p:null};
-function nsLoad(){if(NS.p)return NS.p;NS.p=new Promise((res,rej)=>{const go=()=>{try{window.nsfwjs.load('js/nsfw/model.json',{size:224}).then(res,rej)}catch(x){rej(x)}};if(window.nsfwjs)return go();const sc=document.createElement('script');sc.src='js/nsfwjs.min.js';sc.onload=go;sc.onerror=rej;document.head.appendChild(sc)});NS.p.catch(()=>{NS.p=null});return NS.p}
+function nsScript(src,ok,no){const sc=document.createElement('script');sc.src=src;sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)}
+function nsLoad(){if(NS.p)return NS.p;NS.p=new Promise((res,rej)=>{const go=()=>{fetch('js/nsfw/model.json').then(r=>r.json()).then(mj=>{const b=atob(window.__NSW||''),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);window.__NSW=null;
+    const h={load:async()=>({modelTopology:mj.modelTopology,weightSpecs:mj.weightsManifest[0].weights,weightData:u.buffer})};return window.nsfwjs.load(h,{size:224})}).then(res,rej)};
+  const w=()=>window.__NSW?go():nsScript('js/nsfw/weights.js',go,rej);window.nsfwjs?w():nsScript('js/nsfwjs.min.js',w,rej)});NS.p.catch(()=>{NS.p=null});return NS.p}
 function nsJudge(r){const P={};r.forEach(o=>P[o.className]=o.probability);const sex=(P.Porn||0)+(P.Hentai||0);return{bad:sex>.45||(P.Sexy||0)>.7||sex+(P.Sexy||0)*.6>.6,P}}
 async function nsCheck(el){const m=await nsLoad();return nsJudge(await m.classify(el))}
 /* 앨범 사진 자르기 */
