@@ -105,6 +105,11 @@ button,input,select{font:inherit}
 .ch.me .tag{background:var(--accent);color:#fff}
 .ch.npc{pointer-events:auto;cursor:pointer}
 .ch.ex{pointer-events:none}
+.gfx{position:absolute;left:12%;top:58%;width:0;height:0;z-index:5500;pointer-events:none}
+.gfx i{position:absolute;left:0;top:0;width:8px;height:8px;border-radius:50%;background:#7ff3ff;transform:rotate(var(--a)) translateX(0);animation:gfx 1.2s var(--d) cubic-bezier(.2,.8,.3,1) forwards;opacity:0}
+.gfx.r3 i{background:#ffd54a;width:10px;height:10px;box-shadow:0 0 8px #ffd54a}
+@keyframes gfx{0%{opacity:1;transform:rotate(var(--a)) translateX(0) scale(1)}100%{opacity:0;transform:rotate(var(--a)) translateX(90px) scale(.4)}}
+.slot .rar{position:absolute;left:4px;top:4px;font-style:normal;font-size:10px;font-weight:700;border-radius:6px;padding:0 5px;color:#fff;background:#4aa3ff}.slot .rar.r3{background:linear-gradient(#ffd54a,#e0a020);color:#5a3416}
 .ch.rmt{pointer-events:none}.ch.rmt .tag{background:#3d6fd8;color:#fff}
 .mpchip{position:absolute;left:2%;top:8%;z-index:4000;background:#fffbe9d9;color:#5a4636;border-radius:10px;padding:2px 8px;font-size:12px;font-weight:700;pointer-events:none}.mpchip.on{color:#2f7d4f}.mpchip.off{color:#9a6a4a}.mpchip.hide{display:none}
 .stage:not([data-scene=room]) .mpchip{top:8%}
@@ -825,14 +830,21 @@ function mark(x,y){const m=$('#mark');m.style.left=x*100+'%';m.style.top=y*100+'
 
 /* 골목: 뽑기, 분식집 */
 function today(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
-const PZI={'반지 사탕':'pz_ring','왕구슬':'mb_king','고무 딱지 다섯 장':'pz_ddakji','향기 나는 지우개':'pz_eraser','미니 자동차':'pz_car','야광 팔찌':'pz_bracelet','종이인형 한 장':'pz_doll'};
-const PRIZE=['반지 사탕','왕구슬','고무 딱지 다섯 장','향기 나는 지우개','미니 자동차','야광 팔찌','종이인형 한 장','꽝'];
+const PZI={'반지 사탕':'pz_ring','왕구슬':'mb_king','고무 딱지 다섯 장':'pz_ddakji','향기 나는 지우개':'pz_eraser','미니 자동차':'pz_car','야광 팔찌':'pz_bracelet','종이인형 한 장':'pz_doll','금딱지':'dk_gold'};
+const PRZ={'반지 사탕':{r:1,w:12},'향기 나는 지우개':{r:1,w:12},'고무 딱지 다섯 장':{r:1,w:12},'종이인형 한 장':{r:1,w:12},'미니 자동차':{r:2,w:7},'야광 팔찌':{r:2,w:7},'왕구슬':{r:2,w:7},'금딱지':{r:3,w:4},'꽝':{r:0,w:27}};
+const PRIZE=Object.keys(PRZ);const RNAME=['','보통','레어','전설'];
+function gachaRoll(){const st=store.get('dasi-gpity')||0;let pool=PRIZE;if(st>=6)pool=PRIZE.filter(k=>PRZ[k].r>=2);let tot=pool.reduce((a,k)=>a+PRZ[k].w,0),r=Math.random()*tot;for(const k of pool){r-=PRZ[k].w;if(r<0)return k}return pool[0]}
+function gachaFx(rar){const e=document.createElement('div');e.className='gfx r'+rar;e.innerHTML=Array.from({length:rar===3?26:14},(_,i)=>`<i style="--a:${(i*360/(rar===3?26:14))|0}deg;--d:${(.3+Math.random()*.5).toFixed(2)}s"></i>`).join('');stage.appendChild(e);setTimeout(()=>e.remove(),1900);try{navigator.vibrate&&navigator.vibrate(rar===3?[40,60,40,60,80]:[30,50,30])}catch(x){}chime(rar===3?4:3);if(rar===3)setTimeout(()=>chime(4),450)}
 function gacha(){const g=store.get('dasi-gacha')||{},items=store.get('dasi-items')||[];
   if(g.date===today()){say(P,'오늘은 벌써 뽑았어');toast('뽑기는 하루 한 번',`오늘은 "${g.prize}"이(가) 나왔어요. 내일 또 와요! 지금까지 모은 것: ${items.length}개`);return}
-  say(P,'드르륵… 딸깍!');setTimeout(()=>{const pr=PRIZE[Math.floor(Math.random()*PRIZE.length)];store.set('dasi-gacha',{date:today(),prize:pr});store.set('dasi-gachaN',(store.get('dasi-gachaN')||0)+1);
+  say(P,'드르륵… 딸깍!');setTimeout(()=>{const pr=gachaRoll(),rar=PRZ[pr].r;store.set('dasi-gacha',{date:today(),prize:pr});store.set('dasi-gachaN',(store.get('dasi-gachaN')||0)+1);store.set('dasi-gpity',rar>=2?0:(store.get('dasi-gpity')||0)+1);
     if(pr!=='꽝'){items.push(pr);store.set('dasi-items',items)}
-    say(P,pr==='꽝'?'에이, 꽝이다!':pr+' 나왔다!');
-    toast('오늘의 뽑기',pr==='꽝'?'꽝! 그래도 내일 또 뽑을 수 있어요.':`캡슐에서 "${pr}"이(가) 나왔어요. 지금까지 모은 것: ${items.length}개. 교실 사물함 내 서랍에 넣어 뒀어요.`,PZI[pr])},900)}
+    if(pr==='왕구슬'){const b=bagGet();b.king=(b.king||0)+1;store.set('dasi-bag',b)}
+    if(pr==='금딱지'){const b=dkBag();b.gold=(b.gold||0)+1;store.set('dasi-dk',b)}
+    if(rar>=2)gachaFx(rar);
+    say(P,pr==='꽝'?'에이, 꽝이다!':rar===3?'우와!! 금딱지다!!':rar===2?pr+'!! 레어다!':pr+' 나왔다!');
+    const pity=store.get('dasi-gpity')||0,left=Math.max(0,7-pity);
+    toast(rar===3?'🌟 전설 뽑기! 금딱지':rar===2?'✨ 레어 뽑기!':'오늘의 뽑기',pr==='꽝'?`꽝! 그래도 내일 또 뽑을 수 있어요. ${left}번 안에 레어가 꼭 나와요.`:rar===3?'100번에 몇 번 나올까 말까 한 금딱지! 딱지치기에서 쓸 수 있게 딱지 주머니에도 넣어 뒀어요.':rar===2?`"${pr}"이(가) 나왔어요! 반짝반짝 레어템이에요.${pr==='왕구슬'?' 구슬 주머니에도 넣어 뒀어요.':''}`:`캡슐에서 "${pr}"이(가) 나왔어요. 지금까지 모은 것: ${items.length}개. ${left}번 안에 레어가 꼭 나와요.`,PZI[pr])},900)}
 function sitSnack(){say(P,'여기 앉자! 떡볶이 1인분이요!');const n=NPC[0];if(n){n.tx=.68;n.ty=.75;n.next=7;setTimeout(()=>say(n,'한 입만!'),2800);setTimeout(()=>say(P,'딱 한 개만이다~'),5000)}
   toast('분식집 의자','친구랑 나란히 앉아 떡볶이 한 접시 나눠 먹던 자리. 실제 서비스에선 같이 앉은 동창이랑 이야기를 나눌 수 있어요.')}
 
@@ -1056,7 +1068,7 @@ function openDrawer(){const bag=bagGet(),items=store.get('dasi-items')||[],dx=st
   const cnt={};items.forEach(n=>cnt[n]=(cnt[n]||0)+1);
   const slot=(key,has,num,inner,label)=>{now[key]=num;const nw=has&&num>(seen[key]||0);return `<div class="slot${has?'':' no'}">${nw?'<em class="new">새로!</em>':''}${inner}<b>${has?label:'???'}</b><span>${has?num+'개':'아직 없어요'}</span></div>`};
   const mk=Object.keys(MK);let mh=0;$('#dmarb').innerHTML=mk.map(k=>{const n=bag[k]||0;if(n)mh++;return slot('m_'+k,n>0,n,`<img src="img/mb_${k}.webp" alt="">`,MK[k].n)}).join('');
-  const gp=PRIZE.filter(p=>p!=='꽝');let gh=0;$('#dgacha').innerHTML=gp.map(p=>{const n=cnt[p]||0;if(n)gh++;return slot('g_'+p,n>0,n,n?`<img src="img/${PZI[p]}.webp" alt="">`:'<div class="q">?</div>',p)}).join('');
+  const gp=PRIZE.filter(p=>p!=='꽝');let gh=0;$('#dgacha').innerHTML=gp.map(p=>{const n=cnt[p]||0,r=PRZ[p].r;if(n)gh++;return slot('g_'+p,n>0,n,(n?`<img src="img/${PZI[p]}.webp" alt="">`:'<div class="q">?</div>')+(r>=2?`<em class="rar r${r}">${RNAME[r]}</em>`:''),p)}).join('');
   let dh=0;$('#ddish').innerHTML=DEXD.map(([k,nm])=>{const n=dx[k]||0;if(n)dh++;const src=k==='mixed'?'img/box_mixed.webp':'img/dish_'+k+'.webp';return slot('d_'+k,n>0,n,`<img src="${src}" alt="">`,nm)}).join('');
   const dkb=dkBag(),dks=Object.keys(DKT);let kh=0;$('#ddk').innerHTML=dks.map(k=>{const n=dkb[k]||0;if(n)kh++;return slot('k_'+k,n>0,n,`<div style="width:62px;height:62px;margin:0 auto${n?'':';filter:brightness(0) opacity(.18)'}">${dkSVG(k,0)}</div>`,DKT[k].n)}).join('');$('#dkc').textContent=`${kh}/${dks.length}종`;
   $('#dmc').textContent=`${mh}/${mk.length}종`;$('#dgc').textContent=`${gh}/${gp.length}종`;$('#ddc').textContent=`${dh}/${DEXD.length}종`;
