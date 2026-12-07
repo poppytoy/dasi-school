@@ -342,6 +342,7 @@ button,input,select{font:inherit}
 .dsec{background:#fbf4e3;border-radius:14px;padding:14px 12px;margin-top:14px}
 .dsec h3{margin:0 0 2px;font-family:Gaegu,cursive;font-size:26px;line-height:1.1;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .dsec h3 small{font-family:"Noto Sans KR",sans-serif;font-size:14px;color:#7a6450;font-weight:700}
+.odds{margin:0 0 12px;font-size:14px;color:#5a4636;background:#f6eedb;border-radius:10px;padding:8px 12px}.odds summary{cursor:pointer;font-weight:700}.odds table{width:100%;border-collapse:collapse;margin-top:6px}.odds td{padding:3px 0;border-bottom:1px dashed #e0d2b4}.odds td:last-child{text-align:right;white-space:nowrap}.odds p{margin:6px 0 0;font-size:12.5px;color:#7a6450}
 .dsec .hint{margin:0 0 10px;font-size:14px;color:#7a6450}
 .slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 @media(min-width:460px){.slots{grid-template-columns:repeat(4,minmax(0,1fr))}}
@@ -364,7 +365,7 @@ button,input,select{font:inherit}
     <div class="dhead"><h2 id="dtitle">내 서랍</h2><p id="dsum"></p><div class="meter"><i id="dmeter"></i></div></div><div class="knob"></div>
     <div class="dsec"><h3>구슬 주머니 <small id="dmc"></small></h3><p class="hint">운동장 구슬치기에서 딴 구슬이에요.</p><div class="slots" id="dmarb"></div></div>
     <div class="dsec"><h3>딱지 모음 <small id="dkc"></small></h3><p class="hint">학교 앞 골목 딱지치기에서 따낸 딱지예요.</p><div class="slots" id="ddk"></div></div>
-    <div class="dsec"><h3>뽑기 보물 <small id="dgc"></small></h3><p class="hint">학교 앞 문방구 뽑기에서 하루 한 번 나와요.</p><div class="slots" id="dgacha"></div></div>
+    <div class="dsec"><h3>뽑기 보물 <small id="dgc"></small></h3><p class="hint">학교 앞 문방구 뽑기에서 하루 한 번 나와요. 돈은 들지 않아요.</p><details class="odds"><summary>뽑기 확률 보기</summary><div id="godds"></div></details><div class="slots" id="dgacha"></div></div>
     <div class="dsec"><h3>도시락 반찬 도감 <small id="ddc"></small></h3><p class="hint">교실 난로에서 도시락을 꺼내 열면 채워져요.</p><div class="slots" id="ddish"></div></div>
     <div class="dsec"><h3>상장 <small id="dawc"></small></h3><p class="hint">매일 출석하면 받아요. 개근상은 한 달을 하루도 안 빠져야 해요.</p><div id="daw"></div></div>
     <div class="dsec"><h3>내 기록</h3><div class="stats" id="dstat"></div></div>
@@ -1086,6 +1087,8 @@ function openDrawer(){const bag=bagGet(),items=store.get('dasi-items')||[],dx=st
   const cnt={};items.forEach(n=>cnt[n]=(cnt[n]||0)+1);
   const slot=(key,has,num,inner,label)=>{now[key]=num;const nw=has&&num>(seen[key]||0);return `<div class="slot${has?'':' no'}">${nw?'<em class="new">새로!</em>':''}${inner}<b>${has?label:'???'}</b><span>${has?num+'개':'아직 없어요'}</span></div>`};
   const mk=Object.keys(MK);let mh=0;$('#dmarb').innerHTML=mk.map(k=>{const n=bag[k]||0;if(n)mh++;return slot('m_'+k,n>0,n,`<img src="img/mb_${k}.webp" alt="">`,MK[k].n)}).join('');
+  {const tot=PRIZE.reduce((a,k)=>a+PRZ[k].w,0),pc=k=>(PRZ[k].w/tot*100).toFixed(1).replace(/\.0$/,'')+'%';const RN=['꽝','보통','레어','전설'];
+   $('#godds').innerHTML='<table>'+[3,2,1,0].map(r=>PRIZE.filter(k=>PRZ[k].r===r).map(k=>`<tr><td>${r?RN[r]+' · '+k:'꽝'}</td><td>${pc(k)}</td></tr>`).join('')).join('')+'</table><p>7번 연속으로 레어가 안 나오면, 다음 뽑기는 레어 이상이 나와요. 뽑기는 하루 한 번, 무료예요.</p>'}
   const gp=PRIZE.filter(p=>p!=='꽝');let gh=0;$('#dgacha').innerHTML=gp.map(p=>{const n=cnt[p]||0,r=PRZ[p].r;if(n)gh++;return slot('g_'+p,n>0,n,(n?`<img src="img/${PZI[p]}.webp" alt="">`:'<div class="q">?</div>')+(r>=2?`<em class="rar r${r}">${RNAME[r]}</em>`:''),p)}).join('');
   let dh=0;$('#ddish').innerHTML=DEXD.map(([k,nm])=>{const n=dx[k]||0;if(n)dh++;const src=k==='mixed'?'img/box_mixed.webp':'img/dish_'+k+'.webp';return slot('d_'+k,n>0,n,`<img src="${src}" alt="">`,nm)}).join('');
   const dkb=dkBag(),dks=Object.keys(DKT);let kh=0;$('#ddk').innerHTML=dks.map(k=>{const n=dkb[k]||0;if(n)kh++;return slot('k_'+k,n>0,n,`<div style="width:62px;height:62px;margin:0 auto${n?'':';filter:brightness(0) opacity(.18)'}">${dkSVG(k,0)}</div>`,DKT[k].n)}).join('');$('#dkc').textContent=`${kh}/${dks.length}종`;
