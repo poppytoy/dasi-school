@@ -1430,7 +1430,7 @@ function talkNote(){const al=cur==='alley';$('#tin').disabled=al;$('#tnote').tex
 $('#tform').addEventListener('submit',e=>{e.preventDefault();e.stopPropagation();if(cur==='alley')return;const t=cleanChat($('#tin').value);if(!t)return;say(P,t,1);addLog('나',t,1);$('#tin').value='';$('#talkm').classList.remove('on')});
 $('#tform').addEventListener('click',e=>e.stopPropagation());
 $('#bTalk').addEventListener('click',e=>{e.stopPropagation();talkNote();$('#talkm').classList.toggle('on')});
-$('#talkm').addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('button');if(!b||b.type==='submit')return;const i=+b.dataset.i;say(P,TALK[i],1);addLog('나',TALK[i],1);$('#talkm').classList.remove('on');
+$('#talkm').addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('button[data-i]');if(!b)return;const i=+b.dataset.i;say(P,TALK[i],1);addLog('나',TALK[i],1);$('#talkm').classList.remove('on');
   const n=nearestNPC();if(n)setTimeout(()=>say(n,TREPLY[i].replace('{c}',me.cls)),1100)});
 const NOTE1={'짝꿍 영희':'오랜만이야! 나 네 짝꿍이었던 거 기억나? 그때 지우개 빌려줘서 고마웠어. 운동장에서 놀자~','반장 민수':'이어달리기 얘기 듣고 바로 생각났어! 우리 반 애들 더 불러 보자. 철수 연락 되는 사람?'};
 const NREPLY=['ㅎㅎ 쪽지 받으니까 옛날 생각난다!','그러게, 진짜 오랜만이다. 자주 들어와~','좋아! 다음에 분식집에서 떡볶이 먹자'];
