@@ -614,6 +614,11 @@ button,input,select{font:inherit}
 .grp .me{filter:drop-shadow(0 0 3px #fff)}
 .grp .tag{position:absolute;font-size:11px;font-weight:700;background:#d8432f;color:#fff;border-radius:6px;padding:0 5px;transform:translateX(-50%)}
 .six{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}
+.hsign{position:absolute;left:21.4%;width:57%;top:2.6%;height:10.4%;display:flex;align-items:center;justify-content:center;font-family:Gaegu,cursive;font-weight:700;color:#5a3416;white-space:nowrap;text-shadow:0 1px 0 #f6e2bd;line-height:1}
+.tch .fr.tphoto{background:#dfe5e6;overflow:hidden;align-items:stretch}.tch .fr.tphoto img{width:100%;height:100%;object-fit:cover;object-position:50% 4%;filter:sepia(.25) saturate(.9)}
+.empg{text-align:center;color:#7a6450;margin-top:10px}.empg .nums{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:10px 6px 22px}.empg .nums i{font-style:normal;aspect-ratio:4/5;display:flex;align-items:flex-end;justify-content:center;padding-bottom:4px;font-size:12px;background:#e9e1cf;border:2px solid #fff;box-shadow:0 1px 3px #0002;opacity:.7}.empg p{font-size:15px;line-height:1.6;margin:0}
+.six.twelve{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 8px}.six.twelve .cell .ph{width:88%;padding:3px 3px 4px}.six.twelve .cell b{font-size:12px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.six.twelve .cell span{font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.six.twelve .cell.empty .ph{box-shadow:0 1px 3px #0002;opacity:.55}.six.twelve .cell.empty b{color:#a8957c;font-weight:600}
 .cell{text-align:center;cursor:pointer;background:none;border:0;padding:0;color:inherit;font:inherit}
 .cell .ph{width:78%}
 .cell .ph .in{aspect-ratio:4/5;background:#e9e1cf;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
@@ -720,7 +725,7 @@ let cur='room';const S=()=>SC[cur];
 function inside(x,y){const F=S().floor;let c=false;for(let i=0,j=F.length-1;i<F.length;j=i++){const[a,b]=F[i],[p,q]=F[j];if((b>y)!==(q>y)&&x<(p-a)*(y-b)/(q-b)+a)c=!c}return c}
 function clampIn(x,y){const[cx,cy]=S().c;let n=0;while(!inside(x,y)&&n++<40){x+=(cx-x)*.08;y+=(cy-y)*.08}return[x,y]}
 function setScene(k){cur=k;const c=SC[k];stage.dataset.scene=k;stage.style.backgroundImage=`url(${c.img})`;stage.style.setProperty('--ar',c.ar);stage.style.setProperty('--ark',c.ark);
-  const sch=me.school||'신중초등학교';$('#where').textContent=k==='room'?`${sch} ${me.year}년 졸업 · 6학년 ${me.cls}반`:k==='yard'?`${sch} 운동장 · 쉬는 시간`:`${sch} 앞 골목`;$('#plate').textContent=sch}
+  const sch=schFull();$('#where').textContent=k==='room'?`${sch} ${me.year}년 졸업 · 6학년 ${me.cls}반`:k==='yard'?`${sch} 운동장 · 쉬는 시간`:`${sch} 앞 골목`;$('#plate').textContent=sch}
 function go(k,x,y){const from=cur;stage.animate([{opacity:1},{opacity:0}],{duration:220}).onfinish=()=>{setScene(k);P.x=P.tx=x;P.y=P.ty=y;P.pending=null;
   P.sit=null;P.goSit=null;setTimeout(()=>{seatSync();staffSync();if(typeof mpSwitch==='function')mpSwitch()},0);const b=SC[k].box;NPC.forEach(n=>{n.sit=null;n.going=0;[n.x,n.y]=clampIn(b[0]+Math.random()*(b[2]-b[0]),b[1]+Math.random()*(b[3]-b[1]));n.tx=n.x;n.ty=n.y});
   stage.animate([{opacity:0},{opacity:1}],{duration:260});
@@ -1103,7 +1108,7 @@ function fclose(){$('#fs').classList.remove('on');FN=null}
 $('#fs').addEventListener('click',e=>{e.stopPropagation();if(e.target.id==='fs')fclose()});
 function fhead(st){const n=FN.n,f=fget()[n]||{},chip=st==='ok'?'<span class="chip ok">반 친구 인증됨</span>':st==='wait'?'<span class="chip wait">대답 기다리는 중</span>':'<span class="chip">아직 인증 전</span>';
   const nm=f.real?`${n} <small style="font-size:17px">(${FR[n].real})</small>`:n;
-  return `<div class="fhead"><img src="${img(FN.id)}" alt=""><div><h3>${nm}</h3><p>${me.school||'신중초등학교'} ${me.year}년 졸업 · 6학년 ${me.cls}반 (예시 친구)</p>${chip}</div></div>`}
+  return `<div class="fhead"><img src="${img(FN.id)}" alt=""><div><h3>${nm}</h3><p>${schFull()} ${me.year}년 졸업 · 6학년 ${me.cls}반 (예시 친구)</p>${chip}</div></div>`}
 function frender(){const n=FN.n,f=fget()[n]||{},c=$('#fsc');
   if(f.st==='ok'){c.innerHTML=fhead('ok')+`<p class="fbody">서로 기억해서 <b>반 친구로 인증</b>됐어요. 이제 둘만 할 수 있는 게 열렸어요.</p>
     <ul class="ulist"><li>실명을 서로 보여줄 수 있어요 (둘 다 동의해야)</li><li>카카오톡 친구로 이어질 수 있어요</li><li>우리 반 앨범, 반 게시판을 같이 봐요 (준비 중)</li></ul>
@@ -1321,6 +1326,7 @@ $('#bNun').addEventListener('click',e=>{e.stopPropagation();unlock();hideToast&&
 /* ===== 같이 놀기 (Supabase Realtime) ===== */
 const SB_URL='https://rgmwotvpifaqekghnubi.supabase.co',SB_KEY='sb_publishable_mTWSt0L8luK2HZ7jxIbggQ_GIGYdP2d';
 const MP={on:false,ch:null,id:(store.get('dasi-mpid')||(()=>{const v=Math.random().toString(36).slice(2,10);store.set('dasi-mpid',v);return v})()),peers:{},last:0,lx:-1,ly:-1,lsc:'',loading:false,state:'off'};
+function schFull(){return normSchool(me.school).slice(0,-1)+((+me.year||1992)<=1996?'국민학교':'초등학교')}
 function normSchool(t){let v=(t||'신중초등학교').replace(/[\s.·()（）]/g,'');v=v.replace(/(국민학교|초등학교|국민교|초등교|국민|초등|초교|국교|학교|초)$/,'');return (v||'신중')+'초'}
 function mpScope(){return cur==='room'?'c':cur==='yard'?'s':'a'}
 function mpRoom(sc){const sch=normSchool(me.school);const raw=sc==='c'?sch+'|'+me.year+'|'+me.cls:sc==='s'?sch:'all';let h=5381;for(const c of raw)h=((h*33)^c.charCodeAt(0))>>>0;return 'dasi-'+sc+'-'+h.toString(36)}
@@ -1496,7 +1502,7 @@ function kNotes(){const el=$('#knotes'),l=trust();if(l<3){el.innerHTML='<div cla
     setTimeout(()=>noteFrom(to,NREPLY[Math.floor(Math.random()*NREPLY.length)]),4000)};
   if(a.some(n=>!n.mine&&!n.read)){setTimeout(()=>{saveNotes(notes().map(n=>Object.assign(n,{read:1})))},1500)}}
 const SIL='<svg viewBox="0 0 40 50" aria-hidden="true"><circle cx="20" cy="17" r="9" fill="#7a6450"/><path d="M4 50c0-11 7-18 16-18s16 7 16 18z" fill="#7a6450"/></svg>';
-function kAlbum(){const el=$('#kalbum'),l=trust(),ph=myPhoto(),sch=me.school||'신중초등학교';
+function kAlbum(){const el=$('#kalbum'),l=trust(),ph=myPhoto(),sch=schFull();
   if(l<3){el.innerHTML='<div class="lock">우리 반 앨범은 <b>반 친구 인증(3단계)</b>을 한 사람만 볼 수 있어요.<br>모르는 사람이 우리 반 사진을 못 보게 하려고요.</div>';$('#kac').textContent='';return}
   const mineNo=store.get('dasi-photono')||0,N=Math.max(me.year<1990?60:40,Math.ceil(mineNo/4)*4),fr=fget(),ex={9:['반장 민수','gym'],17:['짝꿍 영희','pigtail']};let filled=0,cells='';
   for(let i=1;i<=N;i++){let inner=SIL,cls='aph empty',name='아직 안 왔어요',me1='';
@@ -1513,7 +1519,7 @@ function kAlbum(){const el=$('#kalbum'),l=trust(),ph=myPhoto(),sch=me.school||'�
 function kGrades(){const g=me.grades||{},el=$('#kgrades');let h='';for(let k=1;k<=6;k++){const yr=me.year-7+k;
   h+=`<label>${k}학년 <small style="color:#7a6450">(${yr}년 3월~)</small><select data-g="${k}" ${k===6?'disabled':''}><option value="">${k===6?me.cls+'반 (졸업반)':'모름'}</option>${k===6?'':Array.from({length:12},(_,i)=>`<option value="${i+1}" ${g[k]==i+1?'selected':''}>${i+1}반</option>`).join('')}</select></label>`}
   el.innerHTML=h;el.querySelectorAll('select[data-g]').forEach(sl=>sl.onchange=()=>{me.grades=Object.assign(me.grades||{},{[sl.dataset.g]:sl.value?+sl.value:undefined});store.set('dasi-me',me);toast&&0})}
-function kRender(){kAtt();kTT();const l=trust(),sch=me.school||'신중초등학교';$('#kh2').textContent=`6학년 ${me.cls}반`;$('#khp').textContent=`${sch} ${me.year}년 졸업 · 지금 믿음 ${l}단계. 단계가 오를수록 할 수 있는 게 늘어요.`;
+function kRender(){kAtt();kTT();const l=trust(),sch=schFull();$('#kh2').textContent=`6학년 ${me.cls}반`;$('#khp').textContent=`${sch} ${me.year}년 졸업 · 지금 믿음 ${l}단계. 단계가 오를수록 할 수 있는 게 늘어요.`;
   kSteps();kQ();kNotes();kAlbum();kGrades();nbadge()}
 function openKlass(){$('#talkm').classList.remove('on');needCls(()=>{show('klass');kRender()})}
 $('#bKlass').addEventListener('click',e=>{e.stopPropagation();openKlass()});
@@ -1577,7 +1583,7 @@ function checkAwards(){const aw=store.get('dasi-awards')||[],d=new Date(),mk=d.g
   const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate(),a=new Set(attGet());let full=true;for(let i=1;i<=d.getDate();i++)if(!a.has(d.getFullYear()+'-'+(d.getMonth()+1)+'-'+i))full=false;
   if(full&&d.getDate()===last&&!has('gae'))add.push('gae');
   if(add.length){add.forEach(k=>aw.push({k,m:mk,date:today()}));store.set('dasi-awards',aw);setTimeout(()=>{chime(4);toast(`${AW[add[add.length-1]][0]}을 받았어요!`,'교실 사물함 내 서랍에 상장을 넣어 뒀어요.')},2600)}}
-function certHTML(x){const sch=me.school||'신중초등학교',[t,b]=AW[x.k];return `<div class="cert"><h4>${t}</h4><p>6학년 ${me.cls}반 ${me.nick||'나'}<br>${b}</p><p style="font-size:12px;color:#7a6450">${x.date.replace(/-/g,'. ')} · ${sch}장</p><span class="seal">교장</span></div>`}
+function certHTML(x){const sch=schFull(),[t,b]=AW[x.k];return `<div class="cert"><h4>${t}</h4><p>6학년 ${me.cls}반 ${me.nick||'나'}<br>${b}</p><p style="font-size:12px;color:#7a6450">${x.date.replace(/-/g,'. ')} · ${sch}장</p><span class="seal">교장</span></div>`}
 function kAtt(){const d=new Date(),y=d.getFullYear(),mo=d.getMonth(),first=new Date(y,mo,1).getDay(),last=new Date(y,mo+1,0).getDate(),a=new Set(attGet());let h='<div class="cal">'+'일월화수목금토'.split('').map(x=>`<span class="h">${x}</span>`).join('');
   for(let i=0;i<first;i++)h+='<span></span>';let cnt=0;for(let i=1;i<=last;i++){const on=a.has(y+'-'+(mo+1)+'-'+i);if(on)cnt++;h+=`<span class="d ${on?'on':''} ${i>d.getDate()?'fut':''} ${i===d.getDate()?'today':''}">${i}</span>`}h+='</div>';
   const pd=period(),here=pd.k==='night'?[]:['짝꿍 영희','반장 민수'];
@@ -1591,26 +1597,28 @@ function kTT(){const pd=period(),m=new Date().getHours()*60+new Date().getMinute
 /* 졸업 앨범 책 */
 const EXF={9:{n:'반장 민수',c:'gym',dream:'대통령',old:'똑똑이'},17:{n:'짝꿍 영희',c:'pigtail',dream:'선생님',old:'깍쟁이'}};
 const RP0=[{who:'짝꿍 영희',to:'모두',text:'얘들아 보고 싶었어! 우리 6학년 때 진짜 재밌었지?'},{who:'반장 민수',to:'모두',text:'반장으로서 한마디. 다들 건강하고, 꼭 한 번 모이자!'}];
-function albumN(){const mn=store.get('dasi-photono')||0;return Math.max(me.year<1990?60:40,Math.ceil(mn/6)*6)}
-function bookPages(){const sch=me.school||'신중초등학교',yr=me.year,ph=myPhoto(),mn=store.get('dasi-photono')||0,fr=fget(),N=albumN(),P=[];
+function albumN(){const mn=store.get('dasi-photono')||0;return Math.max(me.year<1990?60:40,Math.ceil(mn/12)*12)}
+function bookPages(){const sch=schFull(),yr=me.year,ph=myPhoto(),mn=store.get('dasi-photono')||0,fr=fget(),N=albumN(),P=[];
   const gi=yr-1945;P.push(`<div class="leaf cover"><div class="em">${sch.slice(0,1)}</div><h1>${sch}</h1><p>제${gi}회 졸업 기념</p><small>${yr}. 2.</small></div>`);
-  P.push(`<div class="leaf"><h2>우리 학교</h2><p class="sub">${yr-1}년 겨울, 눈 내린 교정</p><div class="ph" style="width:92%"><img src="img/hero.webp" alt="눈 내린 학교 교문" style="aspect-ratio:4/5;object-fit:cover;object-position:50% 70%"></div><p class="cap">교문 앞 플라타너스는 지금도 있을까?</p></div>`);
-  P.push(`<div class="leaf"><h2>6학년 ${me.cls}반 담임 선생님</h2><p class="sub">한 해 동안 고생 많으셨습니다</p><div class="tch"><div class="fr">${SIL}</div></div><p class="cap" style="margin-bottom:12px">${me.teacher||'담임'} 선생님</p><div class="quote">"정직하고 씩씩하게 자라서<br>꼭 다시 만나자."</div><p class="sub" style="margin-top:8px">선생님 사진과 말씀은 반 친구들이 함께 채워요 (예시)</p></div>`);
+  P.push(`<div class="leaf"><h2>우리 학교</h2><p class="sub">${yr-1}년 겨울, 눈 내린 교정</p><div class="ph" style="width:92%;container-type:inline-size"><img src="img/hero.webp" alt="눈 내린 학교 교문" style="display:block;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 70%"><div class="hsign" style="font-size:${Math.min(8.4,46/sch.length).toFixed(2)}cqw">${sch}</div></div><p class="cap">교문 앞 플라타너스는 지금도 있을까?</p></div>`);
+  P.push(`<div class="leaf"><h2>6학년 ${me.cls}반 담임 선생님</h2><p class="sub">한 해 동안 고생 많으셨습니다</p><div class="tch"><div class="fr tphoto"><img src="${img('teacher')}" alt="담임 선생님"></div></div><p class="cap" style="margin-bottom:12px">${me.teacher||'담임'} 선생님</p><div class="quote">"정직하고 씩씩하게 자라서<br>꼭 다시 만나자."</div><p class="sub" style="margin-top:8px">선생님 말씀은 반 친구들이 함께 채워요 (예시)</p></div>`);
   const joined=[{c:me.ch,me:1}].concat(Object.values(EXF).map(x=>({c:x.c,v:fr[x.n]&&fr[x.n].st==='ok'})));
   const row=(n,y,h,list)=>`<div class="row" style="top:${y}%;height:${h}%">${Array.from({length:n},(_,k)=>{const j=list[k];return j?`<img class="${j.me?'me':''}" src="${img(j.c)}" alt="">`:'<i></i>'}).join('')}</div>`;
   P.push(`<div class="leaf"><h2>단체 사진</h2><p class="sub">6학년 ${me.cls}반 · 친구가 올수록 자리가 채워져요</p><div class="grp">${row(9,22,24,[])}${row(8,40,26,[])}${row(7,60,32,[null,null,joined[1],joined[0],joined[2]])}<span class="tag" style="left:50%;top:94%">나</span></div><p class="cap">"하나, 둘, 셋, 김치!"</p><p class="sub">지금 ${joined.length}명 · 빈자리 ${N-joined.length}명</p></div>`);
-  for(let p0=1;p0<=N;p0+=6){let cells='';for(let i=p0;i<p0+6;i++){let inner=`<div class="in">${SIL}</div>`,nm='아직 안 왔어요',sub='',cls='cell';
-      if(ph&&i===mn){inner=`<div class="in"><img src="${ph}" alt="내 사진"></div>`;nm=me.nick||'나';sub=`장래 희망: ${me.dream||'눌러서 쓰기'}${me.oldnick?'<br>그때 별명: '+me.oldnick:''}`;cls+=' me'}
-      else if(EXF[i]){const x=EXF[i],v=fr[x.n]&&fr[x.n].st==='ok';inner=`<div class="in ill"><img src="${img(x.c)}" alt=""></div>`;nm=x.n+(v?'':' (인증 전)');sub=`장래 희망: ${x.dream}<br>그때 별명: ${x.old}`}
-      cells+=`<button class="${cls}" data-no="${i}"><div class="ph">${inner}</div><b>${i}번 ${nm}</b><span>${sub}</span></button>`}
-    P.push(`<div class="leaf"><h2>6학년 ${me.cls}반</h2><p class="sub">${p0}번 ~ ${Math.min(N,p0+5)}번</p><div class="six">${cells}</div></div>`)}
+  let emp=[];const flushE=()=>{if(!emp.length)return;const a=emp[0],b=emp[emp.length-1];P.push(`<div class="leaf"><h2>6학년 ${me.cls}반</h2><p class="sub">${a}번 ~ ${b}번 · ${sch}</p><div class="empg"><div class="nums">${Array.from({length:b-a+1},(_,k)=>`<i>${a+k}</i>`).join('')}</div><p>아직 아무도 안 왔어요.<br>친구가 들어오면 이 장에 사진이 채워져요.</p></div></div>`);emp=[]};
+  for(let p0=1;p0<=N;p0+=12){const hi=Math.min(N,p0+11);let any=false;for(let i=p0;i<=hi;i++)if((ph&&i===mn)||EXF[i])any=true;if(!any){for(let i=p0;i<=hi;i++)emp.push(i);continue}flushE();let cells='';for(let i=p0;i<Math.min(N,p0+11)+1;i++){let inner=`<div class="in">${SIL}</div>`,nm='',sub='',cls='cell empty';
+      if(ph&&i===mn){inner=`<div class="in"><img src="${ph}" alt="내 사진"></div>`;nm=me.nick||'나';sub=`${me.dream||'장래 희망 쓰기'}`;cls='cell me'}
+      else if(EXF[i]){const x=EXF[i],v=fr[x.n]&&fr[x.n].st==='ok';inner=`<div class="in ill"><img src="${img(x.c)}" alt=""></div>`;nm=x.n.split(' ').pop();sub=v?x.dream:'인증 전';cls='cell'}
+      cells+=`<button class="${cls}" data-no="${i}"><div class="ph">${inner}</div><b>${i}${nm?' '+nm:''}</b>${sub?`<span>${sub}</span>`:''}</button>`}
+    P.push(`<div class="leaf"><h2>6학년 ${me.cls}반</h2><p class="sub">${p0}번 ~ ${Math.min(N,p0+11)}번 · ${sch}</p><div class="six twelve">${cells}</div></div>`)}
+  flushE();
   const rp=RP0.concat(store.get('dasi-rp')||[]);
   P.push(`<div class="leaf" style="overflow:auto"><h2>친구들의 한마디</h2><p class="sub">졸업 앨범 마지막 장, 롤링페이퍼</p><div class="rp">${rp.map(r=>`<div class="knote ${r.mine?'mine':''}"><small>${r.who} → ${r.to}</small>${r.text.replace(/</g,'&lt;')}</div>`).join('')}</div>
     <div class="nform" style="margin-top:10px"><textarea id="rptx" maxlength="80" placeholder="우리 반 친구들에게 한마디 (80자까지)"></textarea><button class="kbtn" id="rpsend">한마디 남기기</button></div></div>`);
   P.push(`<div class="leaf cover" style="border-left:0;border-right:14px solid #142440"><p style="letter-spacing:2px">우리들의 6학년</p><small>다시, 우리 학교</small></div>`);
   return P}
 function renderBook(keep){const b=$('#book'),x=b.scrollLeft;const P=bookPages();b.innerHTML=P.map(h=>`<div class="pg">${h}</div>`).join('');if(keep)b.scrollLeft=x;else b.scrollLeft=0;
-  $('#abtitle').textContent=`${me.school||'신중초등학교'} 졸업 앨범`;bpg();
+  $('#abtitle').textContent=`${schFull()} 졸업 앨범`;bpg();
   b.querySelectorAll('.cell').forEach(c=>c.onclick=()=>cellInfo(+c.dataset.no));
   const rs=$('#rpsend');if(rs)rs.onclick=()=>{const t=$('#rptx').value.trim();if(!t)return;const a=store.get('dasi-rp')||[];a.push({who:me.nick||'나',to:'모두',text:maskPI(t),mine:1});store.set('dasi-rp',a);renderBook(true);
     setTimeout(()=>{const a2=store.get('dasi-rp')||[];a2.push({who:'짝꿍 영희',to:me.nick||'나',text:'ㅎㅎ 네 한마디 보니까 그때 생각난다! 고마워~'});store.set('dasi-rp',a2);if($('#abk').classList.contains('on'))renderBook(true)},3500)}}
