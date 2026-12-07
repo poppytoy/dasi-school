@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>다시, 우리 학교 시연</title>
+<title>다시, 우리 학교</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
@@ -53,7 +53,7 @@ button,input,select{font:inherit}
     <div class="row"><label for="school">학교 이름</label><input id="school" placeholder="신중초등학교" autocomplete="off"></div>
     <div class="row"><label for="nick">교실에서 쓸 별명</label><input id="nick" placeholder="예: 개구쟁이" maxlength="8" autocomplete="off"></div>
     <button class="btn" type="submit">교문 들어가기</button>
-    <p class="note">학교 이름만 넣으면 운동장으로 들어가요. 졸업 연도와 6학년 반은 교실에 들어갈 때 물어볼게요. 시연이라 아무 학교나 넣어도 돼요.</p>
+    <p class="note">학교 이름만 넣으면 운동장으로 들어가요. 졸업 연도와 6학년 반은 교실에 들어갈 때 물어볼게요.</p>
   </form>
 </section>
 
@@ -1171,11 +1171,10 @@ function fhead(st){const n=FN.n,f=fget()[n]||{},chip=st==='ok'?'<span class="chi
   return `<div class="fhead"><img src="${img(FN.id)}" alt=""><div><h3>${nm}</h3><p>${schFull()} ${me.year}년 졸업 · 6학년 ${me.cls}반 (예시 친구)</p>${chip}</div></div>`}
 function frender(){const n=FN.n,f=fget()[n]||{},c=$('#fsc');
   if(f.st==='ok'){c.innerHTML=fhead('ok')+`<p class="fbody">서로 기억해서 <b>반 친구로 인증</b>됐어요. 이제 둘만 할 수 있는 게 열렸어요.</p>
-    <ul class="ulist"><li>실명을 서로 보여줄 수 있어요 (둘 다 동의해야)</li><li>카카오톡 친구로 이어질 수 있어요</li><li>우리 반 앨범, 반 게시판을 같이 봐요 (준비 중)</li></ul>
-    ${trust()<4?'<p class="fq" style="font-size:18px">실명이랑 카톡은 <b>믿음 배지(4단계)</b>가 있어야 열려요. 우리 반 화면에서 앨범 사진을 올리거나, 반 친구 2명과 인증하면 돼요.</p>':''}<div class="fbtns"><button id="freal" ${f.real||trust()<4?'disabled':''}>${f.real?'실명 서로 공개됨':'실명 서로 보여주기'}</button><button class="kakao" id="fkakao" ${f.kakao||trust()<4?'disabled':''}>${f.kakao?'카카오톡 친구 요청 보냄':'카카오톡 친구 추가'}</button><button class="soft" id="fx">닫기</button></div>
-    ${f.kakao?`<p class="fq" style="font-size:18px;margin-top:12px">${n.split(' ')[1]||n}에게 카톡 초대 링크를 보냈어요. 수락하면 카톡 친구가 돼요. (시연이라 실제로 보내지지는 않아요)</p>`:''}<p class="fnote">카카오톡 아이디나 전화번호는 서로에게 보이지 않아요. 초대 링크로만 이어지고, 상대가 수락해야 친구가 돼요.</p>`;
+    <ul class="ulist"><li>실명을 서로 보여줄 수 있어요 (둘 다 동의해야)</li><li>카카오톡 친구로 이어지기 (준비 중)</li><li>우리 반 앨범, 반 게시판을 같이 봐요 (준비 중)</li></ul>
+    ${trust()<4?'<p class="fq" style="font-size:18px">실명 공개는 <b>믿음 배지(4단계)</b>가 있어야 열려요. 우리 반 화면에서 앨범 사진을 올리거나, 반 친구 2명과 인증하면 돼요.</p>':''}<div class="fbtns"><button id="freal" ${f.real||trust()<4?'disabled':''}>${f.real?'실명 서로 공개됨':'실명 서로 보여주기'}</button><button class="soft" id="fx">닫기</button></div>
+    <p class="fnote">실명은 둘 다 동의해야 보여요. 전화번호나 메신저 아이디는 주고받지 않아요.</p>`;
     $('#freal').onclick=()=>{const b=$('#freal');b.disabled=true;b.innerHTML='<span class="dots"><i></i><i></i><i></i></span>';setTimeout(()=>{fset(n,{real:true});say(FN,'내 이름 기억나지?');frender()},1500)};
-    $('#fkakao').onclick=()=>{fset(n,{kakao:true});frender()};
     $('#fx').onclick=fclose;return}
   if(f.st==='wait'){c.innerHTML=fhead('wait')+`<p class="fbody">${n}에게 "나 너 기억나"를 살짝 보냈어요. 대답을 기다리는 중 <span class="dots"><i></i><i></i><i></i></span></p><p class="fnote">상대가 대답하기 전까진 내 이름이나 정보가 하나도 보이지 않아요.</p>`;return}
   if(f.st==='hint'){const mem=['운동회 때 같이 이어달리기 뛰었잖아','도시락 반찬 바꿔 먹었잖아','같이 청소 당번 했잖아'];
@@ -1544,7 +1543,7 @@ function noteFrom(n,t){if(!t)return;const a=notes();a.push({who:n,text:t,t:Date.
 const maskPI=t=>t.replace(/\d[\d\s-]{7,}\d/g,'***(번호는 가려져요)');
 const QS=[['제일 맛있던 도시락 반찬은?',['분홍 소시지! 계란 옷 입힌 거','엄마표 멸치볶음']],['우리 담임 선생님 별명 기억나?',['호랑이 선생님 ㅋㅋ','출석부 들고 다니던 거 생각난다']],['학교 앞 문방구에서 제일 많이 산 건?',['쫀드기랑 아폴로','딱지! 매일 샀어']],['쉬는 시간에 제일 많이 한 놀이는?',['고무줄 놀이','구슬치기지~']],['6학년 수학여행 어디 갔었지?',['경주! 불국사','버스에서 노래 부른 것만 기억나']]];
 function dayIdx(){const d=new Date();return Math.floor((d-new Date(d.getFullYear(),0,0))/864e5)%QS.length}
-function kSteps(){const l=trust(),v=vCount(),ST=[['입장','졸업 연도랑 6학년 반으로 들어왔어요','교실, 운동장, 놀이, 말 버튼'],['우리 반 확인',me.teacher?`담임 ${me.teacher}`:'6학년 담임 선생님 성함을 넣으면 돼요','오늘의 추억 질문'],['반 친구 인증',v?`인증된 반 친구 ${v}명`:'친구를 눌러 "나 너 기억나"를 서로 눌러요','쪽지, 우리 반 앨범 보기'],['믿음 배지',l>=4?'믿을 수 있는 반 친구예요':'앨범 사진을 올리거나 반 친구 2명과 인증해요','실명 공개, 카톡 친구 추가']];
+function kSteps(){const l=trust(),v=vCount(),ST=[['입장','졸업 연도랑 6학년 반으로 들어왔어요','교실, 운동장, 놀이, 말 버튼'],['우리 반 확인',me.teacher?`담임 ${me.teacher}`:'6학년 담임 선생님 성함을 넣으면 돼요','오늘의 추억 질문'],['반 친구 인증',v?`인증된 반 친구 ${v}명`:'친구를 눌러 "나 너 기억나"를 서로 눌러요','쪽지, 우리 반 앨범 보기'],['믿음 배지',l>=4?'믿을 수 있는 반 친구예요':'앨범 사진을 올리거나 반 친구 2명과 인증해요','실명 서로 공개']];
   $('#ksteps').innerHTML=ST.map((x,i)=>`<li class="${l>i?'ok':''} ${l===i?'now':''}"><span class="n">${i+1}</span><div><b>${x[0]}</b>${x[1]}<br><small>열리는 것: ${x[2]}</small></div><span class="st">${l>i?'완료':l===i?'지금 할 것':'잠김'}</span></li>`).join('');
   if(!me.teacher)$('#ksteps').insertAdjacentHTML('beforeend','<li class="now"><div style="flex:1"><b>담임 선생님 성함 넣기</b><div class="qform" style="margin-top:6px"><input id="kteach" placeholder="예: 김순자 선생님" maxlength="12"><button id="kteachb">확인</button></div></div></li>');
   const tb=$('#kteachb');if(tb)tb.onclick=()=>{const v=$('#kteach').value.trim();if(!v)return;me.teacher=v;store.set('dasi-me',me);kRender()}}
@@ -1571,11 +1570,11 @@ function kAlbum(){const el=$('#kalbum'),l=trust(),ph=myPhoto(),sch=schFull();
     cells+=`<div class="acell${me1}"><div class="${cls}">${inner}</div><b>${i}번</b><span>${name}</span></div>`}
   $('#kac').textContent=`${filled}/${N}명`;
   el.innerHTML=`<div class="album"><div class="acover"><b>${sch} 졸업 앨범</b><span>${me.year}년 2월 졸업 · 6학년 ${me.cls}반 · 번호 순으로 자동 정렬, 큰 번호가 오면 칸이 늘어나요</span></div><div class="agrid">${cells}</div></div>
-   <div class="fbtns" style="margin-top:10px"><button class="main" id="aopen">앨범 한 장씩 넘겨 보기</button><button class="soft" id="aup">${ph?'내 사진 바꾸기':'내 앨범 사진 올리기'}</button>${ph?'<button class="soft" id="adel">내 사진 지우기</button>':''}<button class="kakao" id="ainv">빈자리 친구 카톡으로 부르기</button></div>
+   <div class="fbtns" style="margin-top:10px"><button class="main" id="aopen">앨범 한 장씩 넘겨 보기</button><button class="soft" id="aup">${ph?'내 사진 바꾸기':'내 앨범 사진 올리기'}</button>${ph?'<button class="soft" id="adel">내 사진 지우기</button>':''}</div>
    <p class="fnote">내 얼굴만 잘라서 올려요. 다른 친구 얼굴이 나온 사진은 올리지 않아요. 얼굴 인식은 쓰지 않고 번호로만 정렬해요. 영희, 민수 칸은 예시 그림이에요.</p>`;
   $('#aup').onclick=()=>$('#cfile').click();$('#aopen').onclick=openBook;
   const d=$('#adel');if(d)d.onclick=()=>{try{localStorage.removeItem('dasi-photo')}catch(e){}kRender()};
-  $('#ainv').onclick=()=>{$('#ainv').textContent='초대 링크를 만들었어요 (시연이라 실제로 보내지지는 않아요)';$('#ainv').disabled=true}}
+}
 function kGrades(){const g=me.grades||{},el=$('#kgrades');let h='';for(let k=1;k<=6;k++){const yr=me.year-7+k;
   h+=`<label>${k}학년 <small style="color:#7a6450">(${yr}년 3월~)</small><select data-g="${k}" ${k===6?'disabled':''}><option value="">${k===6?me.cls+'반 (졸업반)':'모름'}</option>${k===6?'':Array.from({length:12},(_,i)=>`<option value="${i+1}" ${g[k]==i+1?'selected':''}>${i+1}반</option>`).join('')}</select></label>`}
   el.innerHTML=h;el.querySelectorAll('select[data-g]').forEach(sl=>sl.onchange=()=>{me.grades=Object.assign(me.grades||{},{[sl.dataset.g]:sl.value?+sl.value:undefined});store.set('dasi-me',me);toast&&0})}
@@ -1648,9 +1647,9 @@ function kAtt(){const d=new Date(),y=d.getFullYear(),mo=d.getMonth(),first=new D
   for(let i=0;i<first;i++)h+='<span></span>';let cnt=0;for(let i=1;i<=last;i++){const on=a.has(y+'-'+(mo+1)+'-'+i);if(on)cnt++;h+=`<span class="d ${on?'on':''} ${i>d.getDate()?'fut':''} ${i===d.getDate()?'today':''}">${i}</span>`}h+='</div>';
   const pd=period(),here=pd.k==='night'?[]:['짝꿍 영희','반장 민수'];
   h+=`<div class="attbar"><span>연속 <b>${streak()}</b>일</span><span>이번 달 <b>${cnt}</b>/${d.getDate()}일</span><span>개근상까지 <b>${last-d.getDate()}</b>일 더</span></div>`;
-  h+=`<div class="who">${here.length?'오늘 온 친구: '+here.map(n=>`<span>${n}</span>`).join('')+'<span>나</span>':'밤이라 다들 집에 갔어요. 내일 아침에 출석부를 봐요.'}</div><button class="demo" id="attdemo">(시연용) 지난 6일 출석 채워 보기</button>`;
+  h+=`<div class="who">${here.length?'오늘 온 친구: '+here.map(n=>`<span>${n}</span>`).join('')+'<span>나</span>':'밤이라 다들 집에 갔어요. 내일 아침에 출석부를 봐요.'}</div>`;
   $('#katt').innerHTML=h;$('#kac2').textContent=`${y}년 ${mo+1}월`;
-  $('#attdemo').onclick=()=>{const a2=new Set(attGet());const t=new Date();for(let i=1;i<=6;i++){const x=new Date(t);x.setDate(t.getDate()-i);a2.add(dkey(x))}store.set('dasi-att',[...a2]);checkAwards();kRender()}}
+  if($('#attdemo'))$('#attdemo').onclick=()=>{const a2=new Set(attGet());const t=new Date();for(let i=1;i<=6;i++){const x=new Date(t);x.setDate(t.getDate()-i);a2.add(dkey(x))}store.set('dasi-att',[...a2]);checkAwards();kRender()}}
 function kTT(){const pd=period(),m=new Date().getHours()*60+new Date().getMinutes(),fmt=x=>`${String(Math.floor(x/60)).padStart(2,'0')}:${String(x%60).padStart(2,'0')}`;
   $('#ktt').innerHTML='<ul class="tt">'+SCHED.filter(x=>x[2]!=='break'&&x[0]>=360&&x[0]<1260).map(x=>`<li class="${m>=x[0]&&m<x[1]?'now':m>=x[1]?'past':''}"><span>${x[3]}</span><span>${fmt(x[0])}~${fmt(x[1])}</span></li>`).join('')+'</ul>'+(pd.k==='break'?'<p class="hint" style="margin-top:6px">지금은 쉬는 시간이에요!</p>':'')}
 
@@ -1702,8 +1701,7 @@ function cellInfo(no){const mn=store.get('dasi-photono')||0,ph=myPhoto(),c=$('#a
      <p class="fbody">${v?'앨범 마지막 장에 한마디를 남기거나, 쪽지를 보낼 수 있어요.':'교실에서 이 친구를 눌러 "나 너 기억나"를 해 보세요.'}</p><p class="fnote">예시 친구라 사진 대신 캐릭터 그림이 들어가 있어요.</p><div class="lbtns" style="margin-top:10px"><button class="main" id="ex">닫기</button></div>`}
   else if(!ph){c.innerHTML=`<h3 style="margin:0 0 6px;font-family:Gaegu,cursive;font-size:28px">${no}번 자리</h3><p class="fbody">아직 아무도 없어요. 내 번호라면 사진을 올려서 이 자리에 넣어요.</p><div class="lbtns"><button class="main" id="emine">내 자리로 하기</button><button id="ex">닫기</button></div>`;
     $('#emine').onclick=()=>{store.set('dasi-photono',no);$('#aed').classList.remove('on');$('#cfile').click()}}
-  else{c.innerHTML=`<h3 style="margin:0 0 6px;font-family:Gaegu,cursive;font-size:28px">${no}번 자리</h3><p class="fbody">아직 안 온 친구 자리예요. 카톡으로 불러 볼까요?</p><div class="lbtns"><button class="kakao" id="einv" style="background:#f7d64a;color:#3a2a1c">카톡으로 부르기</button><button id="ex">닫기</button></div>`;
-    $('#einv').onclick=()=>{$('#einv').textContent='초대 링크를 만들었어요 (시연)';$('#einv').disabled=true}}
+  else{c.innerHTML=`<h3 style="margin:0 0 6px;font-family:Gaegu,cursive;font-size:28px">${no}번 자리</h3><p class="fbody">아직 안 온 친구 자리예요. 친구가 들어와서 이 번호로 사진을 올리면 여기가 채워져요.</p><div class="lbtns"><button id="ex">닫기</button></div>`}
   $('#ex').onclick=()=>$('#aed').classList.remove('on');$('#aed').classList.add('on')}
 $('#aed').addEventListener('click',e=>{if(e.target.id==='aed')$('#aed').classList.remove('on')});
 }
