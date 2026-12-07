@@ -1200,7 +1200,39 @@ function ncMsg(t){$('#ncmsg').textContent=t}
 function ncTip(t,ms){const e=$('#nctip');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),ms||2600)}
 function ncPop(t){const e=$('#nnum');e.textContent=t;e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop')}
 function ncBtn(t,dis,go){const b=$('#ncbtn');b.textContent=t;b.disabled=!!dis;b.classList.toggle('go',!!go)}
-function openNunchi(){show('nunchi');ncLobby(false)}
+function openNunchi(){show('nunchi');if(MP.on){NC=null;ncLobbyMP(true)}else ncLobby(false)}
+function mpNg(d){if(!MP.on)return;try{MP.ch.send({type:'broadcast',event:'ng',payload:Object.assign({from:MP.id,nick:me.nick||'친구',ch:me.ch},d)})}catch(e){}}
+function ncSeats(P){const box=$('#nseats');box.innerHTML='';P.forEach(p=>{preFace(p.id);preFace(p.id+'_s');const [x,y,back]=NSEAT[p.seat];const d=document.createElement('div');d.className='seat'+(back?' back':'')+(p.me?' me':'')+(x<10?' l':x>60?' r':'');d.style.left=x+'%';d.style.top=y+'cqw';
+  d.innerHTML=`<div class="kid"><img src="${img(p.id+'_s')}" alt=""></div><div class="desk"><span class="nplate"></span></div><span class="nsay"></span>`;d.querySelector('.nplate').textContent=p.me?'나':p.n;box.appendChild(d);p.el=d})}
+function ncHostId(lob){return [MP.id].concat(Object.keys(lob||{})).sort()[0]}
+function ncLobbyMP(first){const lob=(NC&&NC.mp&&NC.lob)||{};ncClear();$('#ncres').classList.remove('on');
+  const hostId=ncHostId(lob),host=hostId===MP.id,order=[1,3,5,0,2];
+  const P=[{me:1,human:1,pid:MP.id,id:me.ch,n:me.nick||'나',seat:4}].concat(Object.entries(lob).slice(0,5).map(([id,v],k)=>({human:1,pid:id,id:v.ch,n:v.nick,seat:order[k]})));
+  NC={phase:'lobby',mp:true,lob,host,hostId,p:P,tm:[],count:0,last:null};ncSeats(P);P.forEach(p=>p.el.classList.add('in'));
+  const n=P.length;ncMsg(`친구 기다리는 중 · 지금 ${n}명`);
+  if(host)ncBtn(n>1?`시작하기 (빈자리 ${6-n}개는 컴퓨터 친구)`:'시작하기 (빈자리는 컴퓨터 친구)',false,true);
+  else ncBtn(`방장 ${JS_((lob[hostId]&&lob[hostId].nick)||'친구','이','가')} 시작하길 기다려요`,true);
+  if(first){mpNg({t:'here'});ncTip(host?'같은 곳에 있는 친구가 들어오길 기다려요. 아무도 없으면 시작을 눌러요!':'방장이 시작하면 같이 시작해요.',3200)}}
+function ncStartMP(){const humans=NC.p.map(p=>({pid:p.pid,nick:p.me?(me.nick||'친구'):p.n,ch:p.id,human:1}));const used=new Set(humans.map(h=>h.ch));
+  const pool=['pigtail','gym','casual','braid','blazer','bob','gakran'].filter(id=>!used.has(id)).concat(['pigtail','gym','casual','braid','blazer']);const roster=humans.slice();let k=0;
+  while(roster.length<6){const id=pool[k++];const nm=NCN[id];const [lo,hi]=NCP[nm]||[1,7];roster.push({pid:'n'+k,nick:nm,ch:id,human:0,at:Math.round((lo+Math.random()*(hi-lo))*1000)})}
+  mpNg({t:'start',roster});ncBeginMP(roster)}
+function ncBeginMP(roster){const lob=NC.lob,host=NC.host,hostId=NC.hostId;ncClear();$('#ncres').classList.remove('on');const order=[1,3,5,0,2];let k=0;
+  const P=[];roster.forEach(r=>{const mine=r.pid===MP.id;P.push({me:mine?1:0,human:r.human,pid:r.pid,id:r.ch,n:mine?(me.nick||'나'):r.nick,seat:mine?4:order[k++],at:r.at})});P.sort((a,b)=>b.me-a.me);
+  NC={phase:'count',mp:true,lob,host,hostId,p:P,tm:[],count:0,last:null};ncSeats(P);P.forEach(p=>{p.el.classList.add('in');if(!p.human)ncSay(p,'레디!',1200)});
+  ncBtn('조금만 기다려요…',true);const lead=P.find(p=>p.pid===hostId)||P[0];
+  ncT(()=>{ncSay(lead,'눈치 게임~',1200);ncMsg('두근두근…');chime(1)},500);
+  ncT(()=>{NC.p.forEach(p=>ncSay(p,'시~작!',900));ncPop('시작!');chime(3)},1600);
+  ncT(()=>{NC.phase='play';NC.t0=performance.now();NC.count=0;NC.last=null;ncMsg('겹치거나 꼴찌면 걸려요!');ncBtn('일어나기!',false,true);
+    if(NC.host)NC.p.forEach(p=>{if(p.human)return;p.tmr=ncT(()=>ncNpc(p),p.at)})},2300)}
+function ncShowUp(pid,num){const p=NC.p.find(q=>q.pid===pid);if(!p||p.up)return;p.up=1;p.num=num;NC.count=num;p.el.classList.add('up');ncFace(p,'h');ncSay(p,num+'!',1500);ncPop(num);chime(Math.min(4,num-1));if(p.me){ncBtn(num+'번째로 일어났어요',true);try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}}}
+function ngRecv(d){if(!d||d.from===MP.id||!NC||!NC.mp||!$('#nunchi').classList.contains('on'))return;const nick=String(d.nick||'친구').slice(0,12),ch=CH.some(c=>c.id===d.ch)?d.ch:'gakran';
+  if(d.t==='here'){if(NC.phase==='lobby'&&!NC.lob[d.from]){NC.lob[d.from]={nick,ch};mpNg({t:'here'});ncLobbyMP(false);clink(.5)}}
+  else if(d.t==='bye'){const was=NC.lob[d.from];delete NC.lob[d.from];if(NC.phase==='lobby'){if(was)ncLobbyMP(false)}else if(d.from===NC.hostId&&NC.phase!=='end'){NC.phase='end';ncClear();ncTip('방장이 나갔어요. 다시 모여요!',2200);setTimeout(()=>{if($('#nunchi').classList.contains('on'))ncLobbyMP(false)},2300)}}
+  else if(d.t==='start'){if(NC.phase==='lobby'&&!NC.host&&d.from===NC.hostId&&Array.isArray(d.roster))ncBeginMP(d.roster)}
+  else if(d.t==='req'){if(NC.host&&NC.phase==='play'){const p=NC.p.find(q=>q.pid===d.from);if(p)ncStand(p)}}
+  else if(d.t==='up'){if(!NC.host&&d.from===NC.hostId&&NC.phase==='play')ncShowUp(d.pid,d.num)}
+  else if(d.t==='end'){if(!NC.host&&d.from===NC.hostId&&NC.phase==='play'){const cs=(d.caught||[]).map(id=>NC.p.find(q=>q.pid===id)).filter(Boolean);cs.forEach(p=>{if(!p.up&&d.why==='same'){p.up=1;p.el.classList.add('up')}if(d.nums&&d.nums[p.pid])p.num=d.nums[p.pid]});if(cs.length)ncEnd(cs,d.why)}}}
 function ncLobby(again){
   ncClear();$('#ncres').classList.remove('on');
   const pref=['pigtail','gym','casual','braid','blazer','bob','gakran'].filter(id=>id!==me.ch).slice(0,5);
@@ -1231,17 +1263,17 @@ function ncNpc(p){if(!NC||NC.phase!=='play'||p.up)return;const now=performance.n
   if(NC.last&&now-NC.last.t<380&&Math.random()<.65){const d=650+Math.random()*1300;p.at+=d;p.tmr=ncT(()=>ncNpc(p),d);return}
   ncStand(p)}
 function ncSitting(){return NC.p.filter(p=>!p.up)}
-function ncStand(p){if(!NC||NC.phase!=='play'||p.up)return;const now=performance.now();p.up=1;p.el.classList.add('up');ncFace(p,'h');
+function ncStand(p){if(!NC||NC.phase!=='play'||p.up)return;if(NC.mp&&!NC.host)return;const now=performance.now();p.up=1;p.el.classList.add('up');ncFace(p,'h');
   if(NC.last&&now-NC.last.t<380){p.num=NC.last.num;ncSay(p,p.num+'!',0);ncEnd([NC.last.p,p],'same');return}
-  NC.count++;p.num=NC.count;NC.last={t:now,num:p.num,p};ncSay(p,p.num+'!',1500);ncPop(p.num);chime(Math.min(4,p.num-1));
+  NC.count++;p.num=NC.count;NC.last={t:now,num:p.num,p};if(NC.mp)mpNg({t:'up',pid:p.pid,num:p.num});ncSay(p,p.num+'!',1500);ncPop(p.num);chime(Math.min(4,p.num-1));
   if(p.me){ncBtn(p.num+'번째로 일어났어요',true);try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}}
   const sit=ncSitting();
   if(sit.length===1){ncT(()=>{if(NC.phase==='play'&&ncSitting().length===1)ncEnd([ncSitting()[0]],'last')},420);return}
-  if(sit.length===2&&sit.some(q=>q.me)){const q=sit.find(q=>!q.me),rem=q.at-(now-NC.t0);
+  if(sit.length===2&&sit.some(q=>q.me||q.human)&&sit.some(q=>!q.me&&!q.human)){const q=sit.find(q=>!q.me&&!q.human),rem=q.at-(now-NC.t0);
     if(rem>3200||rem<600){clearTimeout(q.tmr);const d=700+Math.random()*2600;q.at=now-NC.t0+d;q.tmr=ncT(()=>ncNpc(q),d)}
     ncMsg('둘 남았다! 눈치 싸움…')}
 }
-function ncEnd(caught,why){NC.phase='end';ncClear();NC.tm=[];
+function ncEnd(caught,why){if(NC.mp&&NC.host){const nums={};caught.forEach(p=>{if(p.num)nums[p.pid]=p.num});mpNg({t:'end',caught:caught.map(p=>p.pid),why,nums})}NC.phase='end';ncClear();NC.tm=[];
   caught.forEach(p=>{p.el.classList.add('caught');ncFace(p,'b')});
   if(why==='last'){const p=caught[0];ncSay(p,'아… 나 꼴찌',0,true)}
   else{ncPop(caught[0].num+'!');caught.forEach(p=>ncSay(p,p.num+'! 으악!',0,true))}
@@ -1260,6 +1292,7 @@ function ncEnd(caught,why){NC.phase='end';ncClear();NC.tm=[];
       :`${mine.num?mine.num+'번째로 무사히 일어났어요.':''} 걸린 사람: ${others.join(', ')} ${why==='same'?'(동시에 일어남)':'(꼴찌)'}. ${st.streak}연속 통과 중!`;
     $('#ncres').classList.add('on')},2300)}
 $('#ncbtn').addEventListener('pointerdown',e=>{e.preventDefault();unlock();if(!NC)return;const m=NC.p[0];
+  if(NC.mp){if(NC.phase==='lobby'&&NC.host)ncStartMP();else if(NC.phase==='play'&&!m.up){if(NC.host)ncStand(m);else{mpNg({t:'req'});ncBtn('일어났다!',true)}}return}
   if(NC.phase==='lobby'){if(m.ready)return;m.ready=1;ncSay(m,'레디!',1400);ncBtn('친구들 기다리는 중…',true);ncCheck()}
   else if(NC.phase==='play')ncStand(m)});
 $('#bNun').addEventListener('click',e=>{e.stopPropagation();unlock();hideToast&&hideToast();openNunchi()});
@@ -1299,6 +1332,7 @@ function mpJoin(){const sb=MP.sb,scope=mpScope();MP.scope=scope;MP.on=false;MP.s
   ch.on('presence',{event:'sync'},()=>{if(MP.ch!==ch)return;const st=ch.presenceState(),ids=new Set();Object.values(st).forEach(arr=>arr.forEach(m=>{if(m.id&&m.id!==MP.id){ids.add(m.id);mpUpsert(m)}}));
     Object.keys(MP.peers).forEach(id=>{if(!ids.has(id)){const pr=MP.peers[id];if(pr.el)pr.el.remove();delete MP.peers[id];if(P)toast('친구가 나갔어요',`${JS_(pr.nick||'친구','이','가')} 다른 곳으로 갔어요.`)}});mpChip()});
   ch.on('broadcast',{event:'pos'},({payload})=>{if(MP.ch===ch)mpUpsert(payload)});
+  ch.on('broadcast',{event:'ng'},({payload})=>{if(MP.ch===ch)ngRecv(payload)});
   ch.on('broadcast',{event:'mg'},({payload})=>{if(MP.ch===ch&&payload&&payload.to===MP.id)mgRecv(payload)});
   ch.on('broadcast',{event:'say'},({payload})=>{const pr=payload&&MP.peers[payload.id];if(MP.ch!==ch||!pr||!pr.el||pr.sc!==cur||(MP.mute||{})[pr.id])return;const t=cleanChat(payload.t);if(!t)return;say(pr,t);if(payload.c)addLog(pr.nick||'친구',t)});
   const tmo=setTimeout(()=>{if(MP.ch===ch&&!MP.on){MP.state='fail';mpChip()}},12000);
@@ -1372,9 +1406,9 @@ acv.addEventListener('pointerdown',e=>{e.preventDefault();unlock();acv.setPointe
 window.addEventListener('keydown',e=>{if($('#arcade').classList.contains('on')&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){aKeys[e.key]=1;e.preventDefault()}});window.addEventListener('keyup',e=>{aKeys[e.key]=0});
 $('#acback').addEventListener('click',()=>{if(AG&&AG.mode==='play')AG.mode='attract';backAlley()});
 $('#achelp').addEventListener('click',()=>aTip('50원을 넣으면 시작! 화면을 손가락으로 누른 채 좌우로 밀면 우주선이 따라가고, 총알은 저절로 나가요. 내려오는 별나라 벌레는 두 배 점수!',5200));
-$('#ncagain').addEventListener('click',()=>ncLobby(true));
+$('#ncagain').addEventListener('click',()=>{if(NC&&NC.mp)ncLobbyMP(true);else ncLobby(true)});
 setInterval(()=>{if(!NC||!$('#nunchi').classList.contains('on')||NC.phase==='end'||NC.phase==='off')return;const q=NC.p.filter(p=>p.el&&p.el.classList.contains('in'));if(!q.length)return;const p=q[Math.random()*q.length|0];if(p.blk)return;p.blk=1;ncFace(p,'b');setTimeout(()=>{p.blk=0;if(NC&&NC.phase!=='end')ncFace(p,p.up?'h':'')},150)},500);
-const ncBack=()=>{ncClear();if(NC)NC.phase='off';show('room');last=performance.now();requestAnimationFrame(loop)};
+const ncBack=()=>{ncClear();if(NC&&NC.mp)mpNg({t:'bye'});if(NC)NC.phase='off';show('room');last=performance.now();requestAnimationFrame(loop)};
 $('#ncout').addEventListener('click',ncBack);$('#ncback').addEventListener('click',ncBack);
 $('#nchelp').addEventListener('click',()=>ncTip('"시작!" 하면 한 명씩 일어나며 1, 2, 3… 번호를 외쳐요. 다른 친구랑 동시에 일어나면 둘 다 걸리고, 끝까지 못 일어난 마지막 한 명도 걸려요!',5200));
 
