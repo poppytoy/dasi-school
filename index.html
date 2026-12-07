@@ -67,7 +67,7 @@ button,input,select{font:inherit}
 .clsq{position:fixed;inset:0;z-index:6000;background:#0007;display:none;align-items:flex-end;justify-content:center;color:#3a2a1c}.clsq.on{display:flex}
 .clsq .lcard{max-width:560px;padding-bottom:calc(20px + env(safe-area-inset-bottom))}.clsq h3{font-family:Gaegu,cursive;font-size:28px;margin:0 0 4px}
 .clsq .row{margin:10px 0}.clsq label{display:block;font-size:14px;font-weight:700;margin-bottom:4px}.clsq select,.clsq input{color:#3a2a1c;-webkit-text-fill-color:#3a2a1c;width:100%;min-height:46px;border:2px solid #d9c7a3;border-radius:12px;padding:0 12px;font-size:16px;background:#fffdf6;box-sizing:border-box}
-.clsq input::placeholder{color:#a8957c;-webkit-text-fill-color:#a8957c}.clsq .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.clsq input::placeholder{color:#a8957c;-webkit-text-fill-color:#a8957c}.clsq .lbtns button{min-height:48px}.clsq .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 </style>
 <style>
 #pick{padding:max(20px,env(safe-area-inset-top)) 16px 28px}
@@ -317,8 +317,10 @@ button,input,select{font:inherit}
 .mcard h3{font-family:Gaegu,cursive;font-size:36px;line-height:1.05;margin:0 0 8px}.mcard p{margin:0 0 16px;font-size:16px}
 .mlink{display:block;width:100%;margin-top:6px;background:none;border:0;color:#7a6450;font-size:16px;min-height:44px;cursor:pointer;text-decoration:underline}
 </style>
+<div class="clsq" id="mpick" role="dialog" aria-label="구슬치기 상대 고르기"><div class="lcard"><h3>누구랑 할까?</h3><p class="lmsg" id="mpickm">운동장에 같이 있는 친구에게 같이 하자고 물어봐요.</p><div class="lbtns" id="mpickl" style="flex-direction:column"></div></div></div>
+<div class="clsq" id="minv" role="dialog" aria-label="구슬치기 초대"><div class="lcard"><h3 id="minvt">구슬치기 하재요!</h3><p class="lmsg" id="minvm"></p><div class="lbtns"><button class="main" id="minvok">같이 하기</button><button id="minvno">다음에</button></div></div></div>
 <section id="marble" class="screen" aria-label="구슬치기">
-  <div class="bar"><button id="mback" aria-label="운동장으로 돌아가기">◀ 운동장</button><b id="mhud">구슬치기</b><button id="mhelp">방법</button></div>
+  <div class="bar"><button id="mback" aria-label="운동장으로 돌아가기">◀ 운동장</button><b id="mhud">구슬치기</b><button id="mfr">친구랑</button><button id="mhelp">방법</button></div>
   <div class="mstage" id="mstage"><canvas id="mcv"></canvas><div class="mtip" id="mtip"></div>
     <div class="mres" id="mres"><div class="mcard"><h3 id="mrt"></h3><p id="mrp"></p><button class="btn" id="magain">한 판 더</button><button class="mlink" id="mout">운동장으로</button></div></div>
   </div>
@@ -931,13 +933,17 @@ function pickKind(){let r=Math.random()*Object.values(MK).reduce((a,m)=>a+m.w,0)
 function randInTri(){let a=Math.random(),b=Math.random();if(a+b>1){a=1-a;b=1-b}const[A,B,C]=TRI,cx=(A[0]+B[0]+C[0])/3,cy=(A[1]+B[1]+C[1])/3;
   const x=A[0]+a*(B[0]-A[0])+b*(C[0]-A[0]),y=A[1]+a*(B[1]-A[1])+b*(C[1]-A[1]);return[cx+(x-cx)*.74,cy+(y-cy)*.74]}
 function mtip(t,ms){const el=$('#mtip');el.textContent=t;el.classList.add('on');clearTimeout(tipT);tipT=setTimeout(()=>el.classList.remove('on'),ms||1600)}
-function hud(){if(!M)return;$('#mhud').textContent=`${M.lv}판 · 나 ${M.score.me} : ${M.score.ai} 영희`}
+function hud(){if(!M)return;$('#mhud').textContent=`${M.vs==='friend'?'':M.lv+'판 · '}나 ${M.score.me} : ${M.score.ai} ${ON()}`}
 function lineSpot(x){return{x,y:MLINE,vx:0,vy:0,atLine:1}}
-function newRound(){const lv=Math.min(6,store.get('dasi-mlevel')||1),n=Math.min(9,4+lv),ts=[];let g=0;
+const MX=()=>(M&&M.vs==='friend'&&M.role==='guest')?[.66,.36]:[.36,.66];
+const JS_=(w,a,b)=>{const c=(w||'').charCodeAt((w||'').length-1)-44032;return w+((c>=0&&c<11172&&c%28)?a:b)};
+const ON=()=>(M&&M.vs==='friend')?((M.opp&&M.opp.nick)||'친구'):'영희';
+function newRound(fr){if(fr===undefined&&M&&M.vs==='friend'){mgAgain();return}const lv=fr?3:Math.min(6,store.get('dasi-mlevel')||1),n=fr&&fr.ts?fr.ts.length:Math.min(9,4+lv),ts=fr&&fr.ts?fr.ts.map(t=>Object.assign({vx:0,vy:0,rot:Math.random()*6.3,alive:1,r:t.k==='king'?MR*1.28:MR,m:t.k==='king'?1.64:1},t)):[];let g=0;
   while(ts.length<n&&g++<800){const k=pickKind(),r=k==='king'?MR*1.28:MR,[x,y]=randInTri();if(ts.every(t=>Math.hypot(t.x-x,t.y-y)>t.r+r+.014))ts.push({k,x,y,vx:0,vy:0,r,m:(r*r)/(MR*MR),rot:Math.random()*6.3,alive:1})}
-  M={ts,me:Object.assign({k:'steel',r:MR*1.06,m:1.6,rot:0},lineSpot(.36)),ai:Object.assign({k:'milky',r:MR,m:1,rot:0},lineSpot(.66)),turn:'me',state:'aim',score:{me:0,ai:0},lv,drag:null,fx:[],shake:0,think:0,still:0,rollT:0,mine:0,over:0};
-  $('#mres').classList.remove('on');hud();mtip(lv===1?'구슬 뒤를 손가락으로 당겼다 놓아요!':`${lv}판 시작! 구슬 ${n}개`,2200)}
-function shoot(b,ang,pw){const v=3.2*pw;b.vx=Math.cos(ang)*v;b.vy=Math.sin(ang)*v;b.atLine=0;M.state='roll';M.rollT=0;M.still=0;M.got=[];flick(pw)}
+  M={ts,vs:fr?'friend':'ai',role:fr?fr.role:null,opp:fr?fr.opp:null,me:{k:'steel',r:MR*1.06,m:1.6,rot:0},ai:{k:'milky',r:MR,m:1,rot:0},turn:fr?(fr.first===fr.role?'me':'ai'):'me',state:'aim',score:{me:0,ai:0},lv,drag:null,fx:[],shake:0,think:0,still:0,rollT:0,mine:0,over:0};
+  Object.assign(M.me,lineSpot(MX()[0]));Object.assign(M.ai,lineSpot(MX()[1]));
+  $('#mres').classList.remove('on');hud();mtip(fr?(M.turn==='me'?`${ON()}랑 구슬치기! 내가 먼저`:`${ON()}랑 구슬치기! ${ON()} 먼저`):lv===1?'구슬 뒤를 손가락으로 당겼다 놓아요!':`${lv}판 시작! 구슬 ${n}개`,2200)}
+function shoot(b,ang,pw){if(M.vs==='friend'&&b===M.me)mgSend('shot',{ang,pw,x:b.x,y:b.y});const v=3.2*pw;b.vx=Math.cos(ang)*v;b.vy=Math.sin(ang)*v;b.atLine=0;M.state='roll';M.rollT=0;M.still=0;M.got=[];flick(pw)}
 function aiShoot(){const s=M.ai,al=M.ts.filter(t=>t.alive);if(!al.length)return;
   let best=al[0],bs=1e9;al.forEach(t=>{const d=Math.hypot(t.x-s.x,t.y-s.y)+(t.k==='king'?-.15:0);if(d<bs){bs=d;best=t}});
   if(s.atLine){s.x=Math.max(.08,Math.min(.92,best.x+(Math.random()-.5)*.12));if(Math.abs(s.x-M.me.x)<.07&&M.me.atLine)s.x+=s.x<M.me.x?-.08:.08}
@@ -954,14 +960,15 @@ function settle(){const who=M.turn,sh=M[who],got=[];
   M.ts.forEach(t=>{if(t.alive&&!inTri(t.x,t.y)){t.alive=0;got.push(t)}});
   got.forEach((t,i)=>{M.score[who]+=MK[t.k].v;if(who==='me'){addBag(t.k);M.mine++}M.fx.push({k:t.k,x:t.x,y:t.y,t:-i*.12,who})});
   const king=got.some(t=>t.k==='king');
-  if(got.length){const nm=who==='me'?'':'영희가 ';mtip(got.length>=3?nm+'트리플!!':got.length===2?nm+'더블!':king?nm+'왕구슬 땄다!':(who==='me'?'땄다! 한 번 더!':'영희가 하나 땄어요'),1500);
+  if(got.length){const nm=who==='me'?'':JS_(ON(),'이 ','가 ');mtip(got.length>=3?nm+'트리플!!':got.length===2?nm+'더블!':king?nm+'왕구슬 땄다!':(who==='me'?'땄다! 한 번 더!':JS_(ON(),'이','가')+' 하나 땄어요'),1500);
     M.shake=got.length>1||king?.5:.2;chime(got.length+(king?1:0));if(who==='me')try{navigator.vibrate&&navigator.vibrate(got.length>1?[30,40,30]:25)}catch(e){}}
-  let trapped=false;['me','ai'].forEach(k=>{const b=M[k];if(inTri(b.x,b.y)){Object.assign(b,lineSpot(k==='me'?.36:.66));if(k===who)trapped=true}});
-  if(trapped&&!got.length)mtip(who==='me'?'앗, 세모 안에 갇혔다! 선으로 돌아가요':'영희 구슬이 세모에 갇혔어요',1700);
-  hud();if(M.ts.every(t=>!t.alive)){M.state='end';setTimeout(endRound,900);return}
-  if(!got.length||trapped){M.turn=who==='me'?'ai':'me';if(!M.tipBusy)setTimeout(()=>{if(M&&M.state==='aim')mtip(M.turn==='me'?'내 차례!':'영희 차례…',1100)},got.length?0:500)}
-  M.state='aim';if(M.turn==='ai')M.think=1.3}
-function endRound(){const w=M.score.me>M.score.ai?'win':M.score.me<M.score.ai?'lose':'draw';let st=store.get('dasi-mstreak')||0,best=store.get('dasi-mbest')||0;
+  let trapped=false;['me','ai'].forEach(k=>{const b=M[k];if(inTri(b.x,b.y)){Object.assign(b,lineSpot(k==='me'?MX()[0]:MX()[1]));if(k===who)trapped=true}});
+  if(trapped&&!got.length)mtip(who==='me'?'앗, 세모 안에 갇혔다! 선으로 돌아가요':ON()+' 구슬이 세모에 갇혔어요',1700);
+  hud();if(M.ts.every(t=>!t.alive)){M.state='end';if(M.vs==='friend'&&who==='me')mgSendState();setTimeout(endRound,900);return}
+  if(!got.length||trapped){M.turn=who==='me'?'ai':'me';if(!M.tipBusy)setTimeout(()=>{if(M&&M.state==='aim')mtip(M.turn==='me'?'내 차례!':ON()+' 차례…',1100)},got.length?0:500)}
+  M.state='aim';if(M.turn==='ai')M.think=1.3;if(M.vs==='friend'&&who==='me')mgSendState()}
+function endRound(){const w=M.score.me>M.score.ai?'win':M.score.me<M.score.ai?'lose':'draw';
+  if(M.vs==='friend'){const fw=store.get('dasi-mfw')||0;if(w==='win')store.set('dasi-mfw',fw+1);$('#mrt').textContent=w==='win'?'이겼다!':w==='lose'?'아깝다, 졌다…':'비겼다!';$('#mrp').textContent=`${ON()}랑 ${M.score.me} : ${M.score.ai}. 이번 판에 구슬 ${M.mine}개를 땄어요. 친구랑 해서 이긴 판: ${w==='win'?fw+1:fw}번.`;$('#mres').classList.add('on');M.over=1;if(w==='win')chime(4);return}let st=store.get('dasi-mstreak')||0,best=store.get('dasi-mbest')||0;
   if(w==='win'){st++;store.set('dasi-mlevel',Math.min(6,M.lv+1))}else if(w==='lose')st=0;store.set('dasi-mstreak',st);if(M.mine>best){best=M.mine;store.set('dasi-mbest',best)}
   $('#mrt').textContent=w==='win'?'이겼다!':w==='lose'?'아깝다, 졌다…':'비겼다!';
   $('#mrp').textContent=`이번 판에 구슬 ${M.mine}개를 땄어요. ${w==='win'?`${st}연승 중! 다음 판은 구슬이 더 많아요.`:w==='lose'?'영희가 다음엔 봐준대요.':'한 판 더 해서 승부를 내요!'} 한 판 최고 기록 ${best}개.`;
@@ -981,7 +988,7 @@ function mdraw(dt){const S=mcv.width,H=mcv.height;mx.setTransform(1,0,0,1,0,0);m
   if(M.turn==='me'&&M.state==='aim'&&M.me.atLine){mx.strokeStyle='#fffbe9';mx.globalAlpha=.35+.2*Math.sin(performance.now()/300);mx.lineWidth=S*.008;mx.setLineDash([S*.02,S*.02]);mx.beginPath();mx.moveTo(.06*S,MLINE*S);mx.lineTo(.95*S,MLINE*S);mx.stroke();mx.setLineDash([]);mx.globalAlpha=1}
   M.ts.forEach(t=>{if(t.alive)drawBall(t,S)});drawBall(M.ai,S,'#3d6fd8');drawBall(M.me,S,'#d8432f');
   mx.font=`700 ${Math.round(S*.04)}px Gaegu, sans-serif`;mx.textAlign='center';
-  [['me','나','#d8432f'],['ai','영희','#3d6fd8']].forEach(([k,l,c])=>{const b=M[k];mx.fillStyle=c;mx.fillText(l,b.x*S,(b.y-b.r*2.1)*S)});
+  [['me','나','#d8432f'],['ai',ON(),'#3d6fd8']].forEach(([k,l,c])=>{const b=M[k];mx.fillStyle=c;mx.fillText(l,b.x*S,(b.y-b.r*2.1)*S)});
   if(M.drag&&M.state==='aim'&&M.turn==='me'){const{px,py,pw}=M.drag,a=Math.atan2(py,px),b=M.me,L=(.18+.6*pw)*S,x0=b.x*S,y0=b.y*S;
     mx.strokeStyle=pw>.75?'#e0563a':pw>.4?'#f2b632':'#fffbe9';mx.lineWidth=S*.012;mx.setLineDash([S*.025,S*.02]);mx.beginPath();mx.moveTo(x0,y0);mx.lineTo(x0+Math.cos(a)*L,y0+Math.sin(a)*L);mx.stroke();mx.setLineDash([]);
     mx.globalAlpha=.45;mx.lineWidth=S*.006;mx.strokeStyle='#3a2210';mx.beginPath();mx.moveTo(x0,y0);mx.lineTo(x0-Math.cos(a)*pw*.16*S,y0-Math.sin(a)*pw*.16*S);mx.stroke();mx.globalAlpha=1;
@@ -991,8 +998,9 @@ function mdraw(dt){const S=mcv.width,H=mcv.height;mx.setTransform(1,0,0,1,0,0);m
     mx.globalAlpha=1-p;mx.fillStyle=f.who==='me'?'#fffbe9':'#cfe0ff';mx.fillText('+'+MK[f.k].v,f.x*S,(f.y-.06-.08*p)*S);mx.globalAlpha=1;return p<1})}
 function mloop(t){if(!$('#marble').classList.contains('on'))return;const dt=Math.min(.033,(t-mlast)/1000);mlast=t;
   if(M.state==='roll'){phys(dt);M.rollT+=dt;const mv=bodies().some(b=>Math.hypot(b.vx,b.vy)>.012);M.still=mv?0:M.still+dt;
-    if(M.still>.2||M.rollT>9){bodies().forEach(b=>{b.vx=b.vy=0});settle()}}
-  else if(M.state==='aim'&&M.turn==='ai'&&!M.over){M.think-=dt;if(M.think<=0)aiShoot()}
+    if(M.still>.2||M.rollT>9){bodies().forEach(b=>{b.vx=b.vy=0});if(M.vs==='friend'&&M.turn==='ai'){M.state='wait';M.waitT=0}else settle()}}
+  else if(M.state==='wait'){M.waitT+=dt;if(M.waitT>5)settle()}
+  else if(M.state==='aim'&&M.turn==='ai'&&!M.over&&M.vs!=='friend'){M.think-=dt;if(M.think<=0)aiShoot()}
   mdraw(dt);requestAnimationFrame(mloop)}
 function mpos(e){const r=mcv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.width,cx:e.clientX,cy:e.clientY}}
 mcv.addEventListener('pointerdown',e=>{unlock();if(!M||M.state!=='aim'||M.turn!=='me')return;e.preventDefault();mcv.setPointerCapture(e.pointerId);M.start=mpos(e);M.drag={px:0,py:0,pw:0}});
@@ -1001,10 +1009,44 @@ mcv.addEventListener('pointerup',e=>{if(!M||!M.start)return;const p=mpos(e),st=M
   if(moved<10){if(M.me.atLine&&Math.abs(p.y-MLINE)<.14){let x=Math.max(.07,Math.min(.93,p.x));if(M.ai.atLine&&Math.abs(x-M.ai.x)<.07)x+=x<M.ai.x?-.07:.07;M.me.x=x;mtip('위치를 옮겼어요. 이제 당겨서 쏴요!',1200)}else mtip('구슬 뒤쪽을 꾹 누른 채 뒤로 당겼다 놓아요',1500);return}
   if(!d||d.pw<.1){mtip('조금 더 당겨야 나가요',1000);return}shoot(M.me,Math.atan2(d.py,d.px),d.pw)});
 mcv.addEventListener('pointercancel',()=>{if(M){M.start=null;M.drag=null}});
+/* 친구랑 구슬치기 */
+function mgSend(t,d){if(!MP.on||!M||!M.opp)return;try{MP.ch.send({type:'broadcast',event:'mg',payload:Object.assign({t,to:M.opp.id,from:MP.id},d||{})})}catch(e){}}
+function mgTo(id,t,d){if(!MP.on)return;try{MP.ch.send({type:'broadcast',event:'mg',payload:Object.assign({t,to:id,from:MP.id,nick:me.nick||'친구'},d||{})})}catch(e){}}
+function mgCanon(){const A=M.role==='host'?M.me:M.ai,B=M.role==='host'?M.ai:M.me,pk=b=>({x:b.x,y:b.y,a:b.atLine?1:0});return{ts:M.ts.map(t=>({x:t.x,y:t.y,a:t.alive})),A:pk(A),B:pk(B),sA:M.role==='host'?M.score.me:M.score.ai,sB:M.role==='host'?M.score.ai:M.score.me,turn:(M.turn==='me')===(M.role==='host')?'A':'B'}}
+function mgSendState(){mgSend('state',{st:mgCanon()})}
+function mgApply(st){if(!M||M.vs!=='friend')return;const mine=M.role==='host'?'A':'B',oth=mine==='A'?'B':'A';
+  st.ts.forEach((t,i)=>{const L=M.ts[i];if(!L)return;if(L.alive&&!t.a)M.fx.push({k:L.k,x:L.x,y:L.y,t:0,who:'ai'});L.x=t.x;L.y=t.y;L.alive=t.a;L.vx=L.vy=0});
+  const put=(b,q)=>{b.x=q.x;b.y=q.y;b.vx=b.vy=0;b.atLine=q.a};put(M.me,st[mine]);put(M.ai,st[oth]);
+  M.score.me=st['s'+mine];M.score.ai=st['s'+oth];M.turn=st.turn===mine?'me':'ai';hud();
+  if(M.ts.every(t=>!t.alive)){M.state='end';setTimeout(endRound,900);return}
+  M.state='aim';mtip(M.turn==='me'?'내 차례!':ON()+' 차례…',1100)}
+function mgStartAs(role,opp,ts,first){newRound({role,opp,ts,first});show('marble');drawBag();requestAnimationFrame(()=>{fitM();mlast=performance.now();requestAnimationFrame(mloop)})}
+function mgAgain(){if(!M||!M.opp)return;if(M.role==='host'){const ts=mgMakeTs();const first=Math.random()<.5?'host':'guest';mgSend('start',{ts,first});mgStartAs('host',M.opp,ts,first)}else{mgSend('again');mtip(ON()+'에게 한 판 더 하자고 했어요',1500)}}
+let MG_last='host';function mgMakeTs(){const n=7,ts=[];let g=0;while(ts.length<n&&g++<800){const k=pickKind(),r=k==='king'?MR*1.28:MR,[x,y]=randInTri();if(ts.every(t=>Math.hypot(t.x-x,t.y-y)>(t.k==='king'?MR*1.28:MR)+r+.014))ts.push({k,x:+x.toFixed(4),y:+y.toFixed(4)})}return ts}
+function mgRecv(d){const from=d.from,pr=MP.peers[from];const nick=(d.nick||(pr&&pr.nick)||'친구').slice(0,12);
+  if(d.t==='invite'){$('#minvt').textContent=`${JS_(nick,'이','가')} 구슬치기 하재요!`;$('#minvm').textContent='같이 하면 운동장 땅바닥 세모에서 한 판 붙어요.';$('#minv').dataset.from=from;$('#minv').dataset.nick=nick;hideToast();$('#minv').classList.add('on')}
+  else if(d.t==='accept'){const ts=mgMakeTs(),first=Math.random()<.5?'host':'guest';MG_last=first;mgTo(from,'start',{ts,first});mgStartAs('host',{id:from,nick},ts,first);$('#mpick').classList.remove('on')}
+  else if(d.t==='decline'){mtip(`${JS_(nick,'은','는')} 다음에 하재요`,1800);$('#mpick').classList.remove('on')}
+  else if(d.t==='start'){mgStartAs('guest',{id:from,nick:(pr&&pr.nick)||nick},d.ts,d.first)}
+  else if(!M||M.vs!=='friend'||!M.opp||M.opp.id!==from)return;
+  else if(d.t==='shot'){if(M.turn!=='ai')return;M.ai.x=d.x;M.ai.y=d.y;M.ai.atLine=0;const v=3.2*d.pw;M.ai.vx=Math.cos(d.ang)*v;M.ai.vy=Math.sin(d.ang)*v;M.state='roll';M.rollT=0;M.still=0;M.got=[];flick(d.pw)}
+  else if(d.t==='state'){mgApply(d.st)}
+  else if(d.t==='again'){if(M.role==='host')mgAgain()}
+  else if(d.t==='quit'){mtip(JS_(ON(),'이','가')+' 그만했어요',2200);M.vs='ai';M.over=1;$('#mres').classList.remove('on');setTimeout(()=>{if($('#marble').classList.contains('on'))newRound()},2300)}}
+$('#mfr').addEventListener('click',()=>{unlock();const ps=Object.values(MP.peers).filter(p=>p.sc===cur);const L=$('#mpickl');L.innerHTML='';
+  const ai=document.createElement('button');ai.textContent='영희랑 하기 (컴퓨터)';ai.onclick=()=>{$('#mpick').classList.remove('on');if(M&&M.vs==='friend'){mgSend('quit');}M=null;newRound()};L.appendChild(ai);
+  if(!MP.on)$('#mpickm').textContent='지금은 같이 놀기 연결이 안 돼 있어요. GitHub 주소에서 열면 친구랑 할 수 있어요.';
+  else $('#mpickm').textContent=ps.length?'운동장에 같이 있는 친구에게 같이 하자고 물어봐요.':'지금 운동장에 같이 있는 친구가 없어요. 친구가 들어오면 여기에 나와요.';
+  ps.forEach(p=>{const b=document.createElement('button');b.className='main';b.textContent=`${p.nick||'친구'}랑 하기`;b.onclick=()=>{mgTo(p.id,'invite');$('#mpickm').textContent=`${p.nick||'친구'}에게 물어보는 중… 대답을 기다려요.`};L.appendChild(b)});
+  const c=document.createElement('button');c.textContent='닫기';c.onclick=()=>$('#mpick').classList.remove('on');L.appendChild(c);$('#mpick').classList.add('on')});
+$('#minvok').addEventListener('click',()=>{const m=$('#minv');m.classList.remove('on');mgTo(m.dataset.from,'accept')});
+$('#minvno').addEventListener('click',()=>{const m=$('#minv');m.classList.remove('on');mgTo(m.dataset.from,'decline')});
+['mpick','minv'].forEach(id=>$('#'+id).addEventListener('click',e=>e.stopPropagation()));
+window.__dbgM=()=>M;
 function openMarble(){show('marble');drawBag();requestAnimationFrame(()=>{fitM();if(!M||M.over)newRound();mlast=performance.now();requestAnimationFrame(mloop)})}
 window.addEventListener('resize',()=>{if($('#marble').classList.contains('on'))fitM()});
 $('#magain').addEventListener('click',()=>{unlock();newRound()});
-const backYard=()=>{show('room');last=performance.now();requestAnimationFrame(loop)};
+const backYard=()=>{if(M&&M.vs==='friend'&&!M.over)mgSend('quit');if(M&&M.vs==='friend')M=null;show('room');last=performance.now();requestAnimationFrame(loop)};
 $('#mout').addEventListener('click',backYard);$('#mback').addEventListener('click',backYard);
 $('#mhelp').addEventListener('click',()=>mtip('화면 아무 데나 꾹 누르고 뒤로 당겼다 놓으면 내 구슬(빨간 테)이 굴러가요. 세모 밖으로 쳐낸 구슬은 내 것, 따면 한 번 더! 출발선을 톡 누르면 위치를 옮겨요.',5200));
 
@@ -1243,7 +1285,7 @@ function mpUpsert(d){if(!d||!d.id||d.id===MP.id)return null;let pr=MP.peers[d.id
   if(pr.el&&pr.el.dataset.id!==pr.chid){pr.el.remove();pr.el=null}
   if(typeof d.x==='number'){const cx=Math.max(0,Math.min(1,d.x)),cy=Math.max(0,Math.min(1,d.y));pr.tx=typeof d.tx==='number'?Math.max(0,Math.min(1,d.tx)):cx;pr.ty=typeof d.ty==='number'?Math.max(0,Math.min(1,d.ty)):cy;if(d.sc!==pr.sc||Math.hypot(pr.x-cx,pr.y-cy)>.12){pr.x=cx;pr.y=cy}pr.sc=d.sc||pr.sc;pr.sit=(typeof d.sit==='number'&&CHAIRS[d.sit])?d.sit:null}
   if($('#room').classList.contains('on'))mpPeerEl(pr);if(pr.el)pr.el.querySelector('.tag').textContent=pr.nick||'친구';
-  if(isNew){mpChip();setTimeout(()=>mpSend(true),150);if(P)toast(MPW[MP.scope||'c'][1],`${pr.nick||'친구'}이(가) 왔어요. 말하기로 인사해 보세요!`)}
+  if(isNew){mpChip();setTimeout(()=>mpSend(true),150);if(P)toast(MPW[MP.scope||'c'][1],`${JS_(pr.nick||'친구','이','가')} 왔어요. 말하기로 인사해 보세요!`)}
   return pr}
 function mpSend(force){if(!MP.on||!P)return;const now=performance.now();const key=[P.tx.toFixed(3),P.ty.toFixed(3),cur,P.sit!=null?P.sit:-1,P.flip?1:0].join();
   if(!force&&key===MP.key&&now-MP.last<4000)return;if(!force&&now-MP.last<120)return;MP.last=now;MP.key=key;
@@ -1255,8 +1297,9 @@ function mpLoad(cb){if(window.supabase&&window.supabase.createClient)return cb()
 function mpJoin(){const sb=MP.sb,scope=mpScope();MP.scope=scope;MP.on=false;MP.state='wait';mpChip();
   const ch=sb.channel(mpRoom(scope),{config:{presence:{key:MP.id},broadcast:{self:false}}});MP.ch=ch;
   ch.on('presence',{event:'sync'},()=>{if(MP.ch!==ch)return;const st=ch.presenceState(),ids=new Set();Object.values(st).forEach(arr=>arr.forEach(m=>{if(m.id&&m.id!==MP.id){ids.add(m.id);mpUpsert(m)}}));
-    Object.keys(MP.peers).forEach(id=>{if(!ids.has(id)){const pr=MP.peers[id];if(pr.el)pr.el.remove();delete MP.peers[id];if(P)toast('친구가 나갔어요',`${pr.nick||'친구'}이(가) 다른 곳으로 갔어요.`)}});mpChip()});
+    Object.keys(MP.peers).forEach(id=>{if(!ids.has(id)){const pr=MP.peers[id];if(pr.el)pr.el.remove();delete MP.peers[id];if(P)toast('친구가 나갔어요',`${JS_(pr.nick||'친구','이','가')} 다른 곳으로 갔어요.`)}});mpChip()});
   ch.on('broadcast',{event:'pos'},({payload})=>{if(MP.ch===ch)mpUpsert(payload)});
+  ch.on('broadcast',{event:'mg'},({payload})=>{if(MP.ch===ch&&payload&&payload.to===MP.id)mgRecv(payload)});
   ch.on('broadcast',{event:'say'},({payload})=>{const pr=payload&&MP.peers[payload.id];if(MP.ch!==ch||!pr||!pr.el||pr.sc!==cur||(MP.mute||{})[pr.id])return;const t=cleanChat(payload.t);if(!t)return;say(pr,t);if(payload.c)addLog(pr.nick||'친구',t)});
   const tmo=setTimeout(()=>{if(MP.ch===ch&&!MP.on){MP.state='fail';mpChip()}},12000);
   ch.subscribe(async status=>{if(MP.ch!==ch)return;if(status==='SUBSCRIBED'){clearTimeout(tmo);MP.on=true;MP.state='on';mpChip();try{await ch.track({id:MP.id,nick:me.nick||'친구',ch:me.ch,sc:cur,x:P?+P.x.toFixed(4):.5,y:P?+P.y.toFixed(4):.8})}catch(e){}mpSend(true)}
