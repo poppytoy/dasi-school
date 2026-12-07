@@ -610,6 +610,7 @@ button,input,select{font:inherit}
 .tch .fr{width:42%;aspect-ratio:4/5;background:#e6dcc4;border:6px solid #fff;box-shadow:0 2px 6px #0003;display:flex;align-items:flex-end;justify-content:center}
 .tch .fr svg{width:80%;opacity:.45}
 .quote{font-family:Gaegu,cursive;font-size:21px;line-height:1.4;text-align:center;background:#fffaf0;border-radius:10px;padding:12px;border:1px dashed #c9b48f}
+.ph.mem{width:94%}.ph.mem img{display:block;width:100%;aspect-ratio:800/947;object-fit:cover;filter:sepia(.12)}
 .grp{position:relative;aspect-ratio:4/3;border:6px solid #fff;box-shadow:0 2px 8px #0004;background:#e8dcc0 url(img/grp_bg.webp) 50% 75%/130% auto no-repeat;overflow:hidden;filter:sepia(.15)}
 .grp img.tchr{position:absolute;right:2%;top:59%;height:35%}
 .grp .row{position:absolute;left:0;right:0;display:flex;justify-content:center;gap:1%}
@@ -1616,6 +1617,8 @@ function bookPages(){const sch=schFull(),yr=me.year,ph=myPhoto(),mn=store.get('d
       cells+=`<button class="${cls}" data-no="${i}"><div class="ph">${inner}</div><b>${i}${nm?' '+nm:''}</b>${sub?`<span>${sub}</span>`:''}</button>`}
     P.push(`<div class="leaf"><h2>6학년 ${me.cls}반</h2><p class="sub">${p0}번 ~ ${Math.min(N,p0+11)}번 · ${sch}</p><div class="six twelve">${cells}</div></div>`)}
   flushE();
+  [['mem_picnic','봄 소풍',`${yr-1}년 봄 · 뒷산 공원`,'보물찾기 쪽지, 하나라도 찾았었나?'],['mem_sports','가을 운동회',`${yr-1}년 가을 · 우리 학교 운동장`,'"청군 이겨라! 백군 이겨라!"'],['mem_trip','수학여행',`${yr-1}년 가을 · 경주`,'석탑 앞에서 찰칵! 그 열쇠고리 아직 있니?']].forEach(([f,t,sub,cap])=>
+    P.push(`<div class="leaf"><h2>${t}</h2><p class="sub">${sub}</p><div class="ph mem"><img src="img/${f}.webp" alt="${t} 그림" loading="lazy"></div><p class="cap">${cap}</p></div>`));
   const rp=RP0.concat(store.get('dasi-rp')||[]);
   P.push(`<div class="leaf" style="overflow:auto"><h2>친구들의 한마디</h2><p class="sub">졸업 앨범 마지막 장, 롤링페이퍼</p><div class="rp">${rp.map(r=>`<div class="knote ${r.mine?'mine':''}"><small>${r.who} → ${r.to}</small>${r.text.replace(/</g,'&lt;')}</div>`).join('')}</div>
     <div class="nform" style="margin-top:10px"><textarea id="rptx" maxlength="80" placeholder="우리 반 친구들에게 한마디 (80자까지)"></textarea><button class="kbtn" id="rpsend">한마디 남기기</button></div></div>`);
