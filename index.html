@@ -1301,7 +1301,7 @@ $('#bNun').addEventListener('click',e=>{e.stopPropagation();unlock();hideToast&&
 /* ===== 같이 놀기 (Supabase Realtime) ===== */
 const SB_URL='https://rgmwotvpifaqekghnubi.supabase.co',SB_KEY='sb_publishable_mTWSt0L8luK2HZ7jxIbggQ_GIGYdP2d';
 const MP={on:false,ch:null,id:(store.get('dasi-mpid')||(()=>{const v=Math.random().toString(36).slice(2,10);store.set('dasi-mpid',v);return v})()),peers:{},last:0,lx:-1,ly:-1,lsc:'',loading:false,state:'off'};
-function normSchool(t){return (t||'신중초등학교').replace(/\s/g,'').replace(/(국민학교|초등학교|초교|초)$/,'')+'초'}
+function normSchool(t){let v=(t||'신중초등학교').replace(/[\s.·()（）]/g,'');v=v.replace(/(국민학교|초등학교|국민교|초등교|국민|초등|초교|국교|학교|초)$/,'');return (v||'신중')+'초'}
 function mpScope(){return cur==='room'?'c':cur==='yard'?'s':'a'}
 function mpRoom(sc){const sch=normSchool(me.school);const raw=sc==='c'?sch+'|'+me.year+'|'+me.cls:sc==='s'?sch:'all';let h=5381;for(const c of raw)h=((h*33)^c.charCodeAt(0))>>>0;return 'dasi-'+sc+'-'+h.toString(36)}
 const MPW={c:['교실에 우리 반','우리 반 친구가 교실에 들어왔어요'],s:['운동장에 우리 학교','우리 학교 사람이 운동장에 왔어요'],a:['골목에','누군가 골목에 왔어요']};
