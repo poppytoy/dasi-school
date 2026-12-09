@@ -216,7 +216,8 @@ button,input,select{font:inherit}
 .tform button{min-width:52px;text-align:center!important;background:#c94a32!important;color:#fff!important;font-family:"Noto Sans KR",sans-serif!important;font-size:15px!important}
 .clog{position:absolute;left:2%;bottom:2%;z-index:4400;max-width:72%;display:flex;flex-direction:column;gap:3px;pointer-events:none;transition:opacity .4s}.clog.hide{opacity:0}
 .clog div{background:#2a1d14cc;color:#fff;border-radius:10px;padding:3px 9px;font-size:13px;line-height:1.35;word-break:break-all}.clog b{color:#ffe14b;margin-right:5px}.clog div.me b{color:#ffb3a6}
-.ch.rmt{pointer-events:auto!important;cursor:pointer}#psheet .lcard{max-width:340px}.rgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.rgrid button{font:inherit;font-size:16px;padding:12px 6px;border-radius:12px;border:1.5px solid #c9b48c;background:#fffaf0;color:#3a2a1c}.rgrid #pback{background:#eee3cc}.cchk{font-size:14px;color:#8a6b45;min-height:20px;margin:6px 0 0}.ch.rmt.muted img{opacity:.45}
+.ch.rmt{pointer-events:auto!important;cursor:pointer}#lov{position:fixed;inset:0;z-index:9500;display:none;background:#f6efe0}#lov.on{display:block}#lov iframe{width:100%;height:100%;border:0}
+#psheet .lcard{max-width:340px}.hlist{margin:6px 0 10px;padding-left:18px;font-size:15px;line-height:1.6;color:#3a2a1c}.hlist li{margin:3px 0}.hlinks{display:flex;gap:14px;flex-wrap:wrap;margin:6px 0 12px;font-size:14px}.hlinks a{color:#5a3c26;text-decoration:underline}#hov .wipe{background:transparent;border:0;color:#a0503c;font-size:14px;text-decoration:underline;box-shadow:none}.rgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.rgrid button{font:inherit;font-size:16px;padding:12px 6px;border-radius:12px;border:1.5px solid #c9b48c;background:#fffaf0;color:#3a2a1c}.rgrid #pback{background:#eee3cc}.cchk{font-size:14px;color:#8a6b45;min-height:20px;margin:6px 0 0}.ch.rmt.muted img{opacity:.45}
 .tod{position:absolute;inset:0;pointer-events:none;z-index:1450;transition:background 2s}
 .tpill{position:absolute;right:2%;top:4.6%;z-index:4000;background:#2f5d46;color:#f4f1e6;border:2px solid #a8692f;border-radius:14px;padding:3px 10px;font-size:12px;font-weight:700;line-height:1.35;text-align:right;box-shadow:0 2px 6px #0004;pointer-events:none;max-width:52%}
 .tpill b{display:block;font-family:Gaegu,cursive;font-size:17px}
@@ -656,7 +657,14 @@ button,input,select{font:inherit}
 
 
 
-<div class="ov" id="psheet" role="dialog" aria-label="친구 메뉴"><div class="lcard">
+<div class="ov" id="hov" role="dialog" aria-label="도움말"><div class="lcard" style="max-width:380px;text-align:left">
+    <h3 style="margin:0 0 6px;font-family:Gaegu,cursive;font-size:28px">이렇게 놀아요</h3>
+    <ul class="hlist"><li>바닥이나 장소를 누르면 그쪽으로 걸어가요. 교문·교실 문을 누르면 장소가 바뀌어요.</li><li>교실에서는 칠판에 낙서, 난로에서 도시락, 자리를 누르면 앉아요. 사물함은 내 서랍이에요.</li><li>친구 캐릭터를 누르면 반 친구 인증, 같이 노는 사람을 누르면 말 가리기·신고를 할 수 있어요.</li><li>말하기 버튼은 글 안 쓰고 말 걸기, 우리 반 버튼은 쪽지·앨범·추억 질문이에요.</li><li>위의 소리 버튼은 효과음과 목소리, 음악 버튼은 배경음악을 끄고 켜요.</li></ul>
+    <div class="hlinks"><a href="terms.html">이용약관</a><a href="privacy.html">개인정보처리방침</a><span>문의: poppytoy@nate.com</span></div>
+    <div class="lbtns" style="flex-direction:column"><button class="main" id="hclose">닫기</button><button id="hwipe" class="wipe">이 기기의 내 기록 모두 지우기</button></div>
+  </div></div>
+  <div id="lov" role="dialog" aria-label="약관"><iframe id="lifr" title="약관"></iframe></div>
+  <div class="ov" id="psheet" role="dialog" aria-label="친구 메뉴"><div class="lcard">
     <h3 id="psn" style="margin:0 0 6px;font-family:Gaegu,cursive;font-size:28px">친구</h3>
     <div id="pmain"><p class="lmsg" style="min-height:0">이 친구의 말이 불편하면 가리거나 신고할 수 있어요.</p>
       <div class="lbtns" style="flex-direction:column"><button class="main" id="pmute">말 가리기</button><button id="prep">신고하기</button><button id="pclose">닫기</button></div></div>
@@ -808,7 +816,13 @@ stage.addEventListener('click',e=>{if(!P)return;unlock();const r=stage.getBoundi
     if(ci>=0){if(P.sit===ci){P.sit=null;say(P,'으쌰!');return}if(chairBusy(ci)){say(P,'거긴 친구 자리야');return}P.sit=null;P.goSit=ci;[P.tx,P.ty]=CHAIRS[ci];P.pending=null;mark(P.tx,P.ty);return}}
   P.sit=null;P.goSit=null;
   [P.tx,P.ty]=clampIn(x,y);mark(P.tx,P.ty);P.pending=P.box?{act:openLunch}:null});
-$('#help').addEventListener('click',e=>{e.stopPropagation();toast('이렇게 놀아요','바닥을 누르면 걸어가요. 칠판을 누르면 낙서할 수 있고, 난로를 누르면 도시락을 꺼내고, 자리를 누르면 가서 열어요. 친구를 누르면 반 친구 인증을 해 볼 수 있어요. 위의 말하기 버튼은 글 안 쓰고 말 걸기, 우리 반 버튼은 쪽지·앨범·추억 질문이에요. 오른쪽 교실 문으로 나가면 운동장이에요. 교실 사물함을 누르면 내 서랍이 열려요. 교실 문을 열면 드르륵 소리가 나요. 위의 소리 버튼은 효과음과 목소리, 음악 버튼은 배경음악을 끄고 켜요.')});
+$('#help').addEventListener('click',e=>{e.stopPropagation();const w=$('#hwipe');w.dataset.c='';w.textContent='이 기기의 내 기록 모두 지우기';$('#hov').classList.add('on')});
+$('#hclose').addEventListener('click',()=>$('#hov').classList.remove('on'));
+document.querySelectorAll('.hlinks a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();$('#lifr').src=a.getAttribute('href');$('#lov').classList.add('on')}));
+window.addEventListener('message',e=>{if(e.data==='closeLegal'){$('#lov').classList.remove('on');$('#lifr').src='about:blank'}});
+$('#hov').addEventListener('click',e=>{if(e.target.id==='hov')$('#hov').classList.remove('on')});
+$('#hwipe').addEventListener('click',()=>{const w=$('#hwipe');if(!w.dataset.c){w.dataset.c='1';w.textContent='정말 지울까요? 사진·아이템·기록이 모두 사라져요 (한 번 더 누르기)';return}
+  try{Object.keys(localStorage).filter(k=>k.startsWith('dasi-')).forEach(k=>localStorage.removeItem(k))}catch(x){}location.reload()});
 
 function step(o,dt,W,H,speed){const dx=(o.tx-o.x)*W,dy=(o.ty-o.y)*H,d=Math.hypot(dx,dy);
   if(d<2){o.x=o.tx;o.y=o.ty;o.ph=0;return false}
